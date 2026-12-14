@@ -40,7 +40,7 @@ public final class ShapeRenderer {
                               int u, int v, FormConfig c) {
         // A continuous torso surface: chest and gluteal volume are displacement
         // fields on the torso itself, never separate cuboids or layered plates.
-        final int nx = 32, ny = 48;
+        final int nx = 16, ny = 24;
         for (int j = 0; j < ny; j++) {
             float y0 = 12F * j / ny, y1 = 12F * (j + 1) / ny;
             float w0 = profile.halfWidth(y0), w1 = profile.halfWidth(y1);
@@ -141,7 +141,7 @@ public final class ShapeRenderer {
         // Rounded, continuous thigh cross-section. UVs travel around the vanilla
         // 16-pixel leg perimeter, so the skin remains aligned instead of becoming
         // square horizontal texture bands.
-        final int around=32, steps=48;
+        final int around=16, steps=24;
         Profile profile=Profile.of(0F,c.hips,0.5F);
         for(int j=0;j<steps;j++) {
             float y0=12F*j/steps,y1=12F*(j+1)/steps;
