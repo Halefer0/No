@@ -26,8 +26,9 @@ public abstract class PlayerEntityModelMixin {
             return;
         }
         RenderTargets.body=body; RenderTargets.leftLeg=leftLeg; RenderTargets.rightLeg=rightLeg;
-        RenderTargets.bodyX=1.0F-c.waist*0.12F+c.hips*0.035F;
-        RenderTargets.bodyZ=1.0F+c.chestDepth*0.07F+c.buttDepth*0.035F;
+        RenderTargets.bodyX=1.0F-c.waist*0.12F+c.hips*0.025F+c.chestSize*0.035F+c.chestSpacing*0.015F;
+        RenderTargets.bodyY=1.0F+c.chestHeight*0.025F+c.buttHeight*0.02F;
+        RenderTargets.bodyZ=1.0F+c.chestDepth*0.055F+c.chestSize*0.035F+c.buttDepth*0.035F+c.buttSize*0.025F;
         RenderTargets.legX=1.0F+c.hips*0.12F;
         RenderTargets.legZ=1.0F+c.hips*0.055F;
     }
