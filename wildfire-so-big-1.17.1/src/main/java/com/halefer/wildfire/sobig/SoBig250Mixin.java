@@ -6,8 +6,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
  * Wildfire 2.8.1 creates the bust slider through its anonymous inner class
- * WildfireBreastCustomizationScreen$1. The screen's init() method invokes
- * that inner-class constructor, not WildfireSlider directly.
+ * WildfireBreastCustomizationScreen$1. Its constructor calls the WildfireSlider
+ * super-constructor before the anonymous class is fully initialized, so this
+ * argument modifier must be static.
  */
 @Mixin(targets = "com.wildfire.gui.screen.WildfireBreastCustomizationScreen$1")
 public abstract class SoBig250Mixin {
@@ -19,7 +20,7 @@ public abstract class SoBig250Mixin {
         ),
         index = 6
     )
-    private double soBig250$raiseBustMaximum(double originalMaximum) {
+    private static double soBig250$raiseBustMaximum(double originalMaximum) {
         return 2.5D;
     }
 }
