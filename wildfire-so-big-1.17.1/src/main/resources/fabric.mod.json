@@ -12,6 +12,6 @@
     "fabricloader": ">=0.12.12",
     "minecraft": "1.17.1",
     "java": ">=16",
-    "wildfire_gender": "*"
+    "wildfire_gender": "2.8.1"
   }
 }
