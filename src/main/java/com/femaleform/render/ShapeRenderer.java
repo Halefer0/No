@@ -155,10 +155,10 @@ public final class ShapeRenderer {
         if (!front && top + h > 12F) top = 12F - h;
         float bottom = top + h;
         float limit = profile == null ? 4F : profile.halfWidth((top + bottom) * 0.5F);
-        if (inner + span > limit) inner = Math.max(0F, limit - span);
-        float outer = Math.min(inner + span, limit);
+        inner = Math.min(inner, limit * 0.35F);
+        float outer = inner + span;
         float bumpDepth = 0.5F * (0.5F + 2.0F * size + clamp01(depthSetting));
-        int layers = Math.max(2, Math.min(12, Math.round(bumpDepth / 0.35F)));
+        int layers = Math.max(2, Math.min(16, Math.round(bumpDepth / 0.25F)));
         float insetX = (front ? 0.22F : 0.18F) * (outer - inner);
         float insetTop = (front ? 0.30F : 0.25F) * h;
         float insetBottom = (front ? 0.12F : 0.12F) * h;
@@ -175,8 +175,8 @@ public final class ShapeRenderer {
                 float wave1 = motion * (0.55F + 0.45F * (float)Math.sin(t1 * Math.PI));
                 float top0 = top + insetTop * t0 + wave0 * 0.16F, top1 = top + insetTop * t1 + wave1 * 0.16F;
                 float bot0 = bottom - insetBottom * t0 + wave0 * 0.16F, bot1 = bottom - insetBottom * t1 + wave1 * 0.16F;
-                float z0 = baseZ + zSign * bumpDepth * t0 + wave0;
-                float z1 = baseZ + zSign * bumpDepth * t1 + wave1;
+                float z0 = baseZ + zSign * bumpDepth * (float)Math.sin(t0 * Math.PI * 0.5F) + wave0;
+                float z1 = baseZ + zSign * bumpDepth * (float)Math.sin(t1 * Math.PI * 0.5F) + wave1;
 
                 float xIn0 = side * in0, xOut0 = side * out0;
                 float xIn1 = side * in1, xOut1 = side * out1;
