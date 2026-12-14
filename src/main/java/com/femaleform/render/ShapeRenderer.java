@@ -52,16 +52,16 @@ public final class ShapeRenderer {
                 float[] p11 = torsoPoint(x11,y1,depth,c,true);
                 float[] p10 = torsoPoint(x10,y1,depth,c,true);
                 float u00=u+4F+(float)i/nx*8F, u01=u+4F+(float)(i+1)/nx*8F;
-                quad(e,out,light,overlay,r,g,b,a,
-                    new float[][]{p00,p10,p11,p01},u00,v+y0,u01,v+y1,0,0,-1);
+                surfaceQuad(e,out,light,overlay,r,g,b,a,new float[][]{p00,p10,p11,p01},
+                    profile,depth,c,true,u00,v+y0,u01,v+y1);
 
                 float[] b00=torsoPoint(x00,y0,depth,c,false);
                 float[] b01=torsoPoint(x01,y0,depth,c,false);
                 float[] b11=torsoPoint(x11,y1,depth,c,false);
                 float[] b10=torsoPoint(x10,y1,depth,c,false);
-                quad(e,out,light,overlay,r,g,b,a,
-                    new float[][]{b01,b11,b10,b00},u+12F+(float)i/nx*8F,v+y0,
-                    u+12F+(float)(i+1)/nx*8F,v+y1,0,0,1);
+                surfaceQuad(e,out,light,overlay,r,g,b,a,new float[][]{b01,b11,b10,b00},
+                    profile,depth,c,false,u+12F+(float)i/nx*8F,v+y0,
+                    u+12F+(float)(i+1)/nx*8F,v+y1);
             }
         }
         // Close the left and right sides with the correct 4-pixel skin strips.
@@ -109,6 +109,26 @@ public final class ShapeRenderer {
         z += front?-(chest+dynamic*gaussian(x,y-2.8F,2.2F,2.4F)):
                     (butt+dynamic*gaussian(x,y-9F,2.6F,2.5F));
         return new float[]{x,y,z};
+    }
+
+    private static void surfaceQuad(MatrixStack.Entry e,VertexConsumer o,int light,int overlay,
+                                     float r,float g,float b,float a,float[][] p,
+                                     Profile profile,float depth,FormConfig c,boolean front,
+                                     float u0,float v0,float u1,float v1) {
+        float[][] uv={{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
+        Matrix4f model=e.getModel();
+        Matrix3f normal=e.getNormal();
+        for(int i=0;i<4;i++) {
+            float x=p[i][0],y=p[i][1],step=0.06F;
+            float dx=(torsoPoint(x+step,y,depth,c,front)[2]-torsoPoint(x-step,y,depth,c,front)[2])/(2F*step);
+            float dy=(torsoPoint(x,y+step,depth,c,front)[2]-torsoPoint(x,y-step,depth,c,front)[2])/(2F*step);
+            float nx=front?dx:-dx,ny=front?dy:-dy,nz=front?-1F:1F;
+            float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
+            nx/=len;ny/=len;nz/=len;
+            o.vertex(model,x/16F,y/16F,p[i][2]/16F).color(r,g,b,a)
+             .texture(uv[i][0]/64F,uv[i][1]/64F).overlay(overlay).light(light)
+             .normal(normal,nx,ny,nz).next();
+        }
     }
 
     private static float gaussian(float x,float y,float sx,float sy) {
