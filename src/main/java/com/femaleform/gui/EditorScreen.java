@@ -41,7 +41,7 @@ public final class EditorScreen extends Screen {
         return super.mouseClicked(x,y,button);
     }
     private static String bar(float v) {
-        int n=Math.round(Math.min(2.5F, v) * 4F);
+        int n=Math.round(v*10F);
         return String.format(java.util.Locale.ROOT,"[%s%s] %.2f","#".repeat(n),"-".repeat(10-n),v);
     }
     private static float get(FormConfig c,int i) {
@@ -52,7 +52,7 @@ public final class EditorScreen extends Screen {
         }
     }
     private static void set(FormConfig c,int i,float v) {
-        v=Math.max(0F,Math.min((i==0 || i==6 || i==7) ? 2.5F : 1F,v));
+        v=Math.max(0F,Math.min(1F,v));
         switch(i) {
             case 0:c.chestSize=v;break; case 1:c.chestSpacing=v;break; case 2:c.chestHeight=v;break;
             case 3:c.chestDepth=v;break; case 4:c.waist=v;break; case 5:c.waistHeight=v;break;
