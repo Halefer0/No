@@ -43,7 +43,7 @@ public final class SurgeryConfig {
         SurgeryConfig config = new SurgeryConfig();
         try {
             if (Files.isRegularFile(FILE)) {
-                JsonObject json = JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
+                JsonObject json = new JsonParser().parse(Files.readString(FILE)).getAsJsonObject();
                 config.bustSizeMax = number(json, "bustSizeMax", config.bustSizeMax);
                 config.bustOffsetXMin = number(json, "bustOffsetXMin", config.bustOffsetXMin);
                 config.bustOffsetXMax = number(json, "bustOffsetXMax", config.bustOffsetXMax);
