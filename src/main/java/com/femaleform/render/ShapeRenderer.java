@@ -134,7 +134,7 @@ public final class ShapeRenderer {
                 float[] p2=legPoint(a1,y1,depth,extra1,bounce,left);
                 float[] p3=legPoint(a0,y1,depth,extra1,bounce,left);
                 float tex0=legPerimeter(a0),tex1=legPerimeter(a1);
-                if(tex1<tex0) tex1+=16F;
+                if(tex1<tex0) tex1=16F;
                 float baseU=u-4F;
                 quad(e,out,light,overlay,r,g,b,a,new float[][]{p0,p1,p2,p3},
                     baseU+tex0,v+y0,baseU+tex1,v+y1,
