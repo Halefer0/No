@@ -1,7 +1,9 @@
-name: Build Fabric 1.17.1
+name: Build Wildfire ports for Fabric 1.17.1
 on:
   push:
+    branches: [wildfire-5-overlimits-1.17.1]
   pull_request:
+    branches: [wildfire-5-overlimits-1.17.1]
   workflow_dispatch:
 jobs:
   build:
@@ -15,10 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '7.3.3'
-      - name: Build
-        run: gradle build
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
+      - name: Build both mods
+        run: gradle clean build
+      - name: Verify both mod jars exist
+        run: |
+          test -s female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar
+          test -s overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar
+          jar tf female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar | grep -q fabric.mod.json
+          jar tf overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar | grep -q fabric.mod.json
+      - uses: actions/upload-artifact@v4
         with:
-          name: femaleform-fabric-1.17.1
-          path: build/libs/*.jar
+          name: wildfire-fabric-1.17.1-port-builds
+          path: |
+            female-gender/build/libs/*.jar
+            overlimits/build/libs/*.jar

@@ -1,25 +1,17 @@
-# Female Form — Fabric 1.17.1 port
+# Female Gender Mod 5.0.0 + Over The Limits 1.1.8 — Fabric 1.17.1 port
 
-A compatibility reconstruction of the Female Form player-proportion mod for Minecraft Java 1.17.1 (Fabric).
+This branch is a clean, separate port workspace. It does not reuse the previously converted 2.8.1 JAR or the unrelated FemaleForm project.
 
-## Current implementation
-- Fabric 1.17.1 / Java 16 project setup.
-- Client-only **K** keybind and in-game proportion editor.
-- Persistent JSON configuration in `.minecraft/config/femaleform.json`.
-- Initial player renderer compatibility layer with configurable torso and leg proportions.
-- GitHub Actions build workflow.
+## Modules
+- `female-gender/`: target mod ID `wildfire_gender`, based on the supplied Female Gender Mod 5.0.0-Beta.3+1.21.11 artifact.
+- `overlimits/`: target mod ID `wildfireoverlimits`, based on the supplied Over The Limits 1.1.8 artifact; depends on the first module.
 
-## Porting notes
-The supplied 2.0.0 JAR was compiled for Minecraft 26.3 and contains bytecode rather than source. Its renderer depends on newer model/render-state APIs. This port reimplements client integration against the 1.17.1 Yarn API. The current renderer is a first compatibility layer: it does not yet reproduce the original profiled torso/leg geometry, separate chest/butt meshes, clothing/armor hooks, or spring physics.
+## Target
+- Minecraft 1.17.1
+- Fabric Loader 0.12.12+
+- Java 16
 
-## Build
-Requires JDK 16 and Gradle 7.3.3.
+## Port status
+This commit establishes the separate Gradle modules, correct target metadata, independent artifact names, and CI verification for both JARs. It is an implementation scaffold, not a feature-complete port yet. The rendering/model/configuration behavior and Over The Limits hooks still need to be ported and tested before either artifact can be called finished.
 
-```sh
-gradle build
-```
-
-The built mod JAR is in `build/libs/`. Press **K** in-game to open the editor. Click the left/right side of a setting row to decrease/increase it; **E** toggles the mod and **P** toggles the physics setting.
-
-## License
-The supplied mod includes an MIT license. See [LICENSE](LICENSE).
+The supplied 5.0.0 and 1.1.8 JARs are the behavioral references. Their Java 21 bytecode and newer Minecraft APIs are not copied into the 1.17.1 runtime.
