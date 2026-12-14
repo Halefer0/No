@@ -36,7 +36,7 @@ public final class ShapeRenderer {
         for(int i=0;i<24;i++) {
             float y0=-12F+i*0.5F, y1=y0+0.5F;
             float w0=p.halfWidth(i*0.5F), w1=p.halfWidth((i+1)*0.5F);
-            band(e,out,light,overlay,r,g,b,a,-w0,-w1,y0,y1,depth,u0,v0,i,i+1);
+            band(e,out,light,overlay,r,g,b,a,-w0,-w1,y0,y1,depth,u0,v0,i*0.5F,(i+1)*0.5F);
         }
         // Chest and rear volumes are separate, stepped pixel forms rather than a global scale.
         if(c.chestSize>0.01F) {
@@ -64,12 +64,12 @@ public final class ShapeRenderer {
             float y0=i*0.5F, y1=y0+0.5F;
             float w0=2F+p.thighExtra(y0), w1=2F+p.thighExtra(y1);
             if(left) { w0=Math.min(3.0F,w0); w1=Math.min(3.0F,w1); }
-            band(e,out,light,overlay,r,g,b,a,-w0,-w1,y0,y1,depth,u,v,i,i+1);
+            band(e,out,light,overlay,r,g,b,a,-w0,-w1,y0,y1,depth,u,v,i*0.5F,(i+1)*0.5F);
         }
     }
 
     private static void band(MatrixStack.Entry e,VertexConsumer o,int l,int ov,float r,float g,float b,float a,
-                             float left0,float left1,float y0,float y1,float d,int u,int v,int texY0,int texY1) {
+                             float left0,float left1,float y0,float y1,float d,int u,int v,float texY0,float texY1) {
         float right0=-left0,right1=-left1;
         // Front, back, left and right faces. UVs stay within the corresponding skin atlas panels.
         quad(e,o,l,ov,r,g,b,a, new float[][]{{left0,y0,-d},{left1,y1,-d},{right1,y1,-d},{right0,y0,-d}}, u,v+texY0,u+8,v+texY1,0,0,-1);
