@@ -24,7 +24,7 @@ public final class EditorScreen extends Screen {
             drawTextWithShadow(matrices, textRenderer, new LiteralText(LABELS[i]), width/2-105, y, 0xFFFFFF);
             drawTextWithShadow(matrices, textRenderer, new LiteralText(bar(get(c,i))), width/2+25, y, 0x55FFAA);
         }
-        drawCenteredText(matrices, textRenderer, new LiteralText("Enabled: "+c.enabled+" (E)  |  Physics: "+c.physics+" (P)"), width/2, height-30, 0xFFFFFF);
+        drawCenteredText(matrices, textRenderer, new LiteralText("Body: "+c.enabled+" (B)  |  Chest/Buttocks: "+c.chestButtEnabled+" (N)"), width/2, height-30, 0xFFFFFF);
         super.render(matrices, mouseX, mouseY, delta);
     }
     @Override
@@ -43,7 +43,7 @@ public final class EditorScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode==69) { FormConfig.get().enabled=!FormConfig.get().enabled; FormConfig.save(); return true; }
-        if (keyCode==80) { FormConfig.get().physics=!FormConfig.get().physics; FormConfig.save(); return true; }
+        if (keyCode==78) { FormConfig.get().chestButtEnabled=!FormConfig.get().chestButtEnabled; FormConfig.save(); return true; }
         return super.keyPressed(keyCode,scanCode,modifiers);
     }
     private static String bar(float v) {
