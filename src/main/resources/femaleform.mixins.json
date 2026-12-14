@@ -3,6 +3,12 @@
   "minVersion": "0.8",
   "package": "com.femaleform.mixin",
   "compatibilityLevel": "JAVA_16",
-  "client": ["PlayerEntityModelMixin", "ModelPartMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "PlayerEntityModelMixin",
+    "ModelPartMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "femaleform-refmap.json"
 }
