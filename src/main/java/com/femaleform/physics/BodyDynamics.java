@@ -25,9 +25,9 @@ public final class BodyDynamics {
         lastHorizontal=horizontal;
         float vertical=(float)player.getVelocity().y;
         float gait=(float)Math.sin(++ticks*0.72F)*Math.min(1F,horizontal*3F);
-        springChest(clamp(-acceleration*0.55F-vertical*0.10F,-0.32F,0.32F));
-        springButt(clamp(acceleration*0.62F+vertical*0.12F,-0.36F,0.36F));
-        springThigh(clamp(gait*0.16F+Math.max(0F,-vertical)*0.08F,-0.22F,0.22F));
+        springChest(clamp(gait*0.42F-acceleration*0.72F-vertical*0.16F,-0.72F,0.72F));
+        springButt(clamp(-gait*0.48F+acceleration*0.78F+vertical*0.20F,-0.78F,0.78F));
+        springThigh(clamp(gait*0.32F+Math.max(0F,-vertical)*0.16F,-0.42F,0.42F));
     }
 
     private static void springChest(float target) {
