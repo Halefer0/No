@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelPart.class)
 public abstract class ModelPartMixin {
-    @Shadow public boolean visible;
+    @Shadow public boolean visible;\n    @Shadow abstract void rotate(MatrixStack matrices);
 
     @Inject(method="render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;IIFFFF)V",
             at=@At("HEAD"), cancellable=true)
@@ -23,7 +23,7 @@ public abstract class ModelPartMixin {
         if(kind==null) return;
         if(!visible) { ci.cancel(); return; }
         matrices.push();
-        ((ModelPart)(Object)this).rotate(matrices);
+        rotate(matrices);
         ShapeRenderer.render(kind,matrices.peek(),vertices,light,overlay,red,green,blue,alpha);
         matrices.pop();
         ci.cancel();
