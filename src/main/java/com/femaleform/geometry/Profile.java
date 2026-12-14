@@ -20,5 +20,6 @@ public final class Profile {
     }
     private float hipCurve(float y) { return smooth(clamp((y-(waistY+0.25F))/Math.max(0.5F,12F-(waistY+0.25F)))); }
     private static float smooth(float x) { return x*x*(3F-2F*x); }
-    private static float clampMassify(float x) { return Math.max(0F, Math.min(2.5F, x)); }\n    private static float clamp(float x) { return Math.max(0F,Math.min(1F,x)); }
+    private static float clampMassify(float x) { return Math.max(0F, Math.min(2.5F, x)); }
+    private static float clamp(float x) { return Math.max(0F,Math.min(1F,x)); }
 }
