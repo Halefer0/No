@@ -27,9 +27,9 @@ public abstract class ModelPartMixin {
         if(kind==null) return;
         if(!visible) { ci.cancel(); return; }
         matrices.push();
-        // ModelPart.render translates to its pivot before applying rotations.
-        // Reproduce that vanilla transform or torso/limbs lose their model-space anchors.
-        matrices.translate(pivotX / 16.0F, pivotY / 16.0F, pivotZ / 16.0F);
+        // In 1.17.1 ModelPart.rotate() already applies the pivot translation
+        // and the part rotation. Translating here as well doubled the leg Y pivot
+        // (12 px), which made both legs render too low and detached from the hips.
         rotate(matrices);
         ShapeRenderer.render(kind,matrices.peek(),vertices,light,overlay,red,green,blue,alpha);
         matrices.pop();
