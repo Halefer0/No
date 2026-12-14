@@ -61,7 +61,7 @@ public final class ShapeRenderer {
         if (c.buttSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, false,
                     c.buttSize, 0F, c.buttHeight, c.buttDepth,
-                    depth, u, v);
+                    depth, u - 4, v - 4);
         }
     }
 
