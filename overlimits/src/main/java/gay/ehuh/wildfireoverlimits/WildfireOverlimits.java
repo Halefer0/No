@@ -1,6 +1,7 @@
 package gay.ehuh.wildfireoverlimits;
 
 import com.wildfire.main.config.WildfireGenderSettings;
+import gay.ehuh.wildfireoverlimits.config.ModConfigManager;
 import gay.ehuh.wildfireoverlimits.config.SurgeryConfig;
 import net.fabricmc.api.ModInitializer;
 import org.apache.logging.log4j.LogManager;
@@ -12,6 +13,11 @@ public final class WildfireOverlimits implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModConfigManager.load();
+        if (!ModConfigManager.getConfig().isEnabled()) {
+            LOGGER.info("Over The Limits is disabled by config.");
+            return;
+        }
         SurgeryConfig limits = SurgeryConfig.getInstance();
         WildfireGenderSettings.applyExtendedLimits(
             limits.getBustSizeMax(),
