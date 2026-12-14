@@ -2,7 +2,7 @@ package com.femaleform.mixin;
 import com.femaleform.config.FormConfig;
 import com.femaleform.render.RenderTargets;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(PlayerEntityModel.class)
+@Mixin(BipedEntityModel.class)
 public abstract class PlayerEntityModelMixin {
     @Shadow @Final public ModelPart body;
     @Shadow @Final public ModelPart leftLeg;
