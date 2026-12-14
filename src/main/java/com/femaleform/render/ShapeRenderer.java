@@ -85,7 +85,7 @@ public final class ShapeRenderer {
                     u, v, i * 0.5F, (i + 1) * 0.5F);
         }
         // Match the asymmetric top silhouette; the bottom returns to vanilla width.
-        float topExtra = p.thighExtra(0F);
+        float topExtra = p.thighExtra(0F) + BodyPhysics.thighOffset();
         legCap(e, out, light, overlay, r, g, b, a,
                 left ? -2F : -2F - topExtra, left ? 2F + topExtra : 2F,
                 0F, depth, u, v - 4, true);
