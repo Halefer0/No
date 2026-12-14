@@ -39,7 +39,7 @@ public final class ShapeRenderer {
                               float r, float g, float b, float a, Profile p, float depth,
                               int u, int v, FormConfig c) {
         for (int i = 0; i < 24; i++) {
-            float y0 = -12F + i * 0.5F, y1 = y0 + 0.5F;
+            float y0 = i * 0.5F, y1 = y0 + 0.5F;
             float w0 = p.halfWidth(i * 0.5F), w1 = p.halfWidth((i + 1) * 0.5F);
             band(e, out, light, overlay, r, g, b, a,
                     -w0, -w1, y0, y1, depth, u, v, i * 0.5F, (i + 1) * 0.5F, 8);
@@ -47,13 +47,13 @@ public final class ShapeRenderer {
         // Close the neck and waist ends; the old mesh left both ends open.
         float topWidth = p.halfWidth(0F);
         float bottomWidth = p.halfWidth(12F);
-        cap(e, out, light, overlay, r, g, b, a, topWidth, -12F, depth, u, v - 4, true, 8);
-        cap(e, out, light, overlay, r, g, b, a, bottomWidth, 0F, depth, u + 8, v - 4, false, 8);
+        cap(e, out, light, overlay, r, g, b, a, topWidth, 0F, depth, u, v - 4, true, 8);
+        cap(e, out, light, overlay, r, g, b, a, bottomWidth, 12F, depth, u + 8, v - 4, false, 8);
 
         if (c.chestSize > 0.01F) {
             float spread = 0.55F + c.chestSpacing * 0.75F;
             float radius = 0.45F + c.chestSize * 0.95F;
-            float top = -10.2F + c.chestHeight * 1.8F, bottom = top + 1.9F;
+            float top = 1.8F + c.chestHeight * 1.8F, bottom = top + 1.9F;
             bump(e, out, light, overlay, r, g, b, a,
                     -spread - radius, -spread + radius, top, bottom,
                     -depth - 0.12F - c.chestDepth, 20, v + 8);
@@ -63,7 +63,7 @@ public final class ShapeRenderer {
         }
         if (c.buttSize > 0.01F) {
             float w = 1.0F + c.buttSize * 1.1F;
-            float top = -3.7F + c.buttHeight * 1.2F, bottom = top + 2.0F;
+            float top = 8.3F + c.buttHeight * 1.2F, bottom = top + 2.0F;
             bump(e, out, light, overlay, r, g, b, a, -w, w, top, bottom,
                     depth + 0.12F + c.buttDepth, 32, v + 8);
         }
