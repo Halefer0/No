@@ -14,6 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ModelPart.class)
 public abstract class ModelPartMixin {
     @Shadow public boolean visible;
+    @Shadow public float pivotX;
+    @Shadow public float pivotY;
+    @Shadow public float pivotZ;
     @Shadow abstract void rotate(MatrixStack matrices);
 
     @Inject(method="render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;IIFFFF)V",
@@ -24,6 +27,9 @@ public abstract class ModelPartMixin {
         if(kind==null) return;
         if(!visible) { ci.cancel(); return; }
         matrices.push();
+        // ModelPart.render translates to its pivot before applying rotations.
+        // Reproduce that vanilla transform or torso/limbs lose their model-space anchors.
+        matrices.translate(pivotX / 16.0F, pivotY / 16.0F, pivotZ / 16.0F);
         rotate(matrices);
         ShapeRenderer.render(kind,matrices.peek(),vertices,light,overlay,red,green,blue,alpha);
         matrices.pop();
