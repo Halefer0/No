@@ -2,6 +2,7 @@ package com.femaleform;
 
 import com.femaleform.config.FormConfig;
 import com.femaleform.gui.EditorScreen;
+import com.femaleform.physics.BodyPhysics;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -25,6 +26,7 @@ public final class FemaleFormClient implements ClientModInitializer {
                 "key.femaleform.toggle_chest_butt", InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_N, "key.category.femaleform.main"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            BodyPhysics.tick(client.player);
             while (toggleBody.wasPressed()) {
                 FormConfig.get().enabled = !FormConfig.get().enabled;
                 FormConfig.save();
