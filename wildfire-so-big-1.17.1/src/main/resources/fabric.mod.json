@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "so_big_250",
+  "version": "${version}",
+  "name": "So-Big 250",
+  "description": "Raises Wildfire Female Gender Mod's bust-size slider limit to 250%.",
+  "authors": ["Halefer"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["so_big_250.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.12.12",
+    "minecraft": "1.17.1",
+    "java": ">=16",
+    "wildfire_gender": "*"
+  }
+}

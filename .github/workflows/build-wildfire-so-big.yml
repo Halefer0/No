@@ -1,0 +1,31 @@
+name: Build Wildfire + So-Big 250 (1.17.1)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - wildfire-so-big-1.17.1
+    paths:
+      - 'wildfire-so-big-1.17.1/**'
+      - '.github/workflows/build-wildfire-so-big.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '16'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '7.3.3'
+      - name: Build both mods
+        working-directory: wildfire-so-big-1.17.1
+        run: gradle build
+      - name: Upload JAR files
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildfire-so-big-250-minecraft-1.17.1
+          path: wildfire-so-big-1.17.1/build/libs/*.jar
