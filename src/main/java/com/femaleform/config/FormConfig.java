@@ -53,7 +53,7 @@ public final class FormConfig {
         waist=clamp(waist,1F); waistHeight=clamp(waistHeight,1F); hips=clamp(hips,1F);
         buttSize=clamp(buttSize,2.5F); buttHeight=clamp(buttHeight,1F); buttDepth=clamp(buttDepth,1F);
     }
-    private static float clamp(float v) {
-        return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(1F, v));
+    private static float clamp(float v,float max) {
+        return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(max, v));
     }
 }
