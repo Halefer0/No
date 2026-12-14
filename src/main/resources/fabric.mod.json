@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "femaleform",
+  "version": "${version}",
+  "name": "Female Form",
+  "description": "Customizable player body proportions for Minecraft 1.17.1.",
+  "authors": ["Max", "Fabric 1.17.1 port"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["com.femaleform.FemaleFormClient"] },
+  "mixins": ["femaleform.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.12.12",
+    "fabric": "*",
+    "minecraft": "1.17.1",
+    "java": ">=16"
+  }
+}
