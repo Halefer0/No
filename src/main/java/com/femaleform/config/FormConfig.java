@@ -54,7 +54,9 @@ public final class FormConfig {
         buttSize=clampMassify(buttSize); buttHeight=clamp(buttHeight); buttDepth=clamp(buttDepth);
     }
     private static float clampMassify(float v) {
-        return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(2.5F, v));\n    }\n    private static float clamp(float v) {
+        return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(2.5F, v));
+    }
+    private static float clamp(float v) {
         return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(1F, v));
     }
 }
