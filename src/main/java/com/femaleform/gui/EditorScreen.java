@@ -42,7 +42,7 @@ public final class EditorScreen extends Screen {
     }
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode==69) { FormConfig.get().enabled=!FormConfig.get().enabled; FormConfig.save(); return true; }
+        if (keyCode==66) { FormConfig.get().enabled=!FormConfig.get().enabled; FormConfig.save(); return true; }
         if (keyCode==78) { FormConfig.get().chestButtEnabled=!FormConfig.get().chestButtEnabled; FormConfig.save(); return true; }
         return super.keyPressed(keyCode,scanCode,modifiers);
     }
