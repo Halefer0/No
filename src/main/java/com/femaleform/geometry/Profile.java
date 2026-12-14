@@ -18,7 +18,7 @@ public final class Profile {
         float t=(y-waistY)/radius;
         return t<=-1F||t>=1F?0F:0.5F*(1F+(float)Math.cos(Math.PI*t));
     }
-    private float hipCurve(float y) { return smooth(clamp((y-(waistY+0.25F))/Math.max(0.5F,12F-(waistY+0.25F))); }
+    private float hipCurve(float y) { return smooth(clamp((y-(waistY+0.25F))/Math.max(0.5F,12F-(waistY+0.25F)))); }
     private static float smooth(float x) { return x*x*(3F-2F*x); }
     private static float clamp(float x) { return Math.max(0F,Math.min(1F,x)); }
 }
