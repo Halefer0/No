@@ -1,0 +1,17 @@
+{
+  "key.femaleform.open_editor": "Open Body Editor",
+  "key.category.femaleform.main": "Female Form",
+  "femaleform.screen.title": "Female Form - Body Editor",
+  "femaleform.option.enabled": "Enabled",
+  "femaleform.option.physics": "Physics",
+  "femaleform.slider.chest_size": "Chest Size",
+  "femaleform.slider.chest_spacing": "Chest Spacing",
+  "femaleform.slider.chest_height": "Chest Height",
+  "femaleform.slider.chest_depth": "Chest Depth",
+  "femaleform.slider.waist": "Waist",
+  "femaleform.slider.waist_height": "Waist Height",
+  "femaleform.slider.hips": "Hips",
+  "femaleform.slider.butt_size": "Buttocks Size",
+  "femaleform.slider.butt_height": "Buttocks Height",
+  "femaleform.slider.butt_depth": "Buttocks Depth"
+}
