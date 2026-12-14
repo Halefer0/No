@@ -2,6 +2,7 @@ package com.femaleform.mixin;
 
 import com.femaleform.config.FormConfig;
 import com.femaleform.render.PartRegistry;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.entity.LivingEntity;
@@ -31,7 +32,8 @@ public abstract class PlayerEntityModelMixin {
         ModelPart rightLeg = model.rightLeg;
 
         FormConfig c=FormConfig.get();
-        if(!c.enabled) {
+        // Restrict the custom geometry to the locally controlled player.
+        if (entity != MinecraftClient.getInstance().player || !c.enabled) {
             PartRegistry.unregister(body); PartRegistry.unregister(jacket);
             PartRegistry.unregister(leftLeg); PartRegistry.unregister(rightLeg);
             PartRegistry.unregister(leftPants); PartRegistry.unregister(rightPants);
