@@ -20,7 +20,7 @@ public final class FemaleFormClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_K, "key.category.femaleform.main"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openEditor.wasPressed()) {
-                if (client.currentScreen == null) client.openScreen(new EditorScreen());
+                if (client.currentScreen == null) client.setScreen(new EditorScreen());
             }
         });
     }
