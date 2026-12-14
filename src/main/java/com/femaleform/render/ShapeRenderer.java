@@ -56,7 +56,7 @@ public final class ShapeRenderer {
         if (c.chestSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, true,
                     c.chestSize, c.chestSpacing, c.chestHeight, c.chestDepth,
-                    depth, u, v);
+                    depth, u - 4, v - 4);
         }
         if (c.buttSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, false,
