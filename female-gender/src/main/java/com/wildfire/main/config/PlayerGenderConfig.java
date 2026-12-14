@@ -89,6 +89,17 @@ public final class PlayerGenderConfig {
         return Float.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
     }
 
+    public void applyToSettings() {
+        WildfireGenderSettings.BUST_SIZE.set(bustSize);
+        WildfireGenderSettings.OFFSET_X.set(offsetX);
+        WildfireGenderSettings.OFFSET_Y.set(offsetY);
+        WildfireGenderSettings.OFFSET_Z.set(offsetZ);
+        WildfireGenderSettings.CLEAVAGE.set(cleavage);
+        WildfireGenderSettings.VOICE_PITCH.set(voicePitch);
+        WildfireGenderSettings.BOUNCE.set(bounceMultiplier);
+        WildfireGenderSettings.FLOPPY.set(floppyMultiplier);
+    }
+
     public void save() {
         validate();
         JsonObject json = new JsonObject();

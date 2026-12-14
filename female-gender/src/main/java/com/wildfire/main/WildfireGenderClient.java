@@ -22,13 +22,13 @@ public final class WildfireGenderClient implements ClientModInitializer {
             "key.wildfire_gender.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.wildfire_gender"
         ));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            if (client.player != null) playerConfig = PlayerGenderConfig.load(client.player.getUuid());
+            if (client.player != null) { playerConfig = PlayerGenderConfig.load(client.player.getUuid()); playerConfig.applyToSettings(); }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> playerConfig = null);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
                 if (client.player != null) {
-                    if (playerConfig == null) playerConfig = PlayerGenderConfig.load(client.player.getUuid());
+                    if (playerConfig == null) { playerConfig = PlayerGenderConfig.load(client.player.getUuid()); playerConfig.applyToSettings(); }
                     client.setScreen(new GenderCustomizationScreen(client.currentScreen, playerConfig));
                 }
             }

@@ -39,32 +39,32 @@ public final class GenderCustomizationScreen extends Screen {
         addSlider("Floppiness", config.floppyMultiplier, 0.25f, (float) WildfireGenderSettings.FLOPPY.getMax(), v -> config.floppyMultiplier = v, row++);
         addSlider("Voice pitch", config.voicePitch, (float) WildfireGenderSettings.VOICE_PITCH.getMin(), (float) WildfireGenderSettings.VOICE_PITCH.getMax(), v -> config.voicePitch = v, row++);
         int buttonY = top + 8 * 22 + 4;
-        addButton(new ButtonWidget(left, buttonY, 150, 20,
+        addDrawableChild(new ButtonWidget(left, buttonY, 150, 20,
             new LiteralText("Gender: " + genderName(config.gender)),
             button -> {
                 config.gender = (config.gender + 1) % 3;
                 button.setMessage(new LiteralText("Gender: " + genderName(config.gender)));
             }));
-        addButton(new ButtonWidget(left + 160, buttonY, 150, 20,
+        addDrawableChild(new ButtonWidget(left + 160, buttonY, 150, 20,
             new LiteralText("Physics: " + (config.breastPhysics ? "On" : "Off")),
             button -> {
                 config.breastPhysics = !config.breastPhysics;
                 button.setMessage(new LiteralText("Physics: " + (config.breastPhysics ? "On" : "Off")));
             }));
-        addButton(new ButtonWidget(left, buttonY + 23, 150, 20,
+        addDrawableChild(new ButtonWidget(left, buttonY + 23, 150, 20,
             new LiteralText("Show in armor: " + (config.showInArmor ? "On" : "Off")),
             button -> {
                 config.showInArmor = !config.showInArmor;
                 button.setMessage(new LiteralText("Show in armor: " + (config.showInArmor ? "On" : "Off")));
             }));
-        addButton(new ButtonWidget(left + 160, buttonY + 23, 150, 20,
+        addDrawableChild(new ButtonWidget(left + 160, buttonY + 23, 150, 20,
             new LiteralText("Save and close"), button -> close()));
     }
 
     private void addSlider(String label, float current, float min, float max, Consumer<Float> changed, int row) {
         float safeMax = Math.max(min + 0.0001f, max);
         double normalized = Math.max(0, Math.min(1, (current - min) / (safeMax - min)));
-        addButton(new ValueSlider(left, top + row * 22, 310, 20, label, normalized, min, safeMax, changed));
+        addDrawableChild(new ValueSlider(left, top + row * 22, 310, 20, label, normalized, min, safeMax, changed));
     }
 
     private static String genderName(int gender) {
@@ -79,7 +79,7 @@ public final class GenderCustomizationScreen extends Screen {
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         config.save();
         WildfireGenderSettings.BUST_SIZE.set(config.bustSize);
         WildfireGenderSettings.OFFSET_X.set(config.offsetX);
@@ -89,7 +89,7 @@ public final class GenderCustomizationScreen extends Screen {
         WildfireGenderSettings.VOICE_PITCH.set(config.voicePitch);
         WildfireGenderSettings.BOUNCE.set(config.bounceMultiplier);
         WildfireGenderSettings.FLOPPY.set(config.floppyMultiplier);
-        client.setScreen(parent);
+        if (client != null) client.setScreen(parent);
     }
 
     private static final class ValueSlider extends SliderWidget {
