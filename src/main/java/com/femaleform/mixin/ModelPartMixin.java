@@ -16,11 +16,8 @@ public abstract class ModelPartMixin {
     private void femaleform$applyScale(MatrixStack matrices, VertexConsumer vertices,
             int light, int overlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
         ModelPart self=(ModelPart)(Object)this;
-        float sx=1F, sz=1F;
-        if (self==RenderTargets.body) { sx=RenderTargets.bodyX; sz=RenderTargets.bodyZ; }
-        else if (self==RenderTargets.leftLeg || self==RenderTargets.rightLeg) {
-            sx=RenderTargets.legX; sz=RenderTargets.legZ;
-        }
-        if (sx!=1F || sz!=1F) matrices.scale(sx,1F,sz);
+        if (self==RenderTargets.body) matrices.scale(RenderTargets.bodyX,RenderTargets.bodyY,RenderTargets.bodyZ);
+        else if (self==RenderTargets.leftLeg || self==RenderTargets.rightLeg)
+            matrices.scale(RenderTargets.legX,1F,RenderTargets.legZ);
     }
 }
