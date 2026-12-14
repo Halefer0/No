@@ -79,7 +79,7 @@ public final class ShapeRenderer {
                     float uu=side<0?u-4F:u+8F;
                     quad(e,out,light,overlay,r,g,b,a,new float[][]{
                         {x0,y0,za0},{x1,y1,zbA},{x1,y1,zbB},{x0,y0,za1}},
-                        uu,v+y0,uu+4F,v+y1,side,0,0);
+                        uu+4F*t0,v+y0,uu+4F*t1,v+y1,side,0,0);
                 }
             }
         }
@@ -93,13 +93,13 @@ public final class ShapeRenderer {
         if(c.chestButtEnabled) {
             float cy=2.8F+(c.chestHeight-0.5F)*3F;
             float cx=0.95F+0.9F*c.chestSpacing;
-            float amp=(0.18F+0.92F*c.chestSize)*c.chestDepth;
+            float amp=(0.25F+1.6F*c.chestSize)*(0.4F+0.6F*c.chestDepth);
             if(front) {
                 chest=gaussian(x-cx,y-cy,1.05F,1.55F)*amp
                      +gaussian(x+cx,y-cy,1.05F,1.55F)*amp;
             } else {
                 float by=9.0F+(c.buttHeight-0.5F)*2.5F;
-                float ba=(0.18F+1.05F*c.buttSize)*c.buttDepth;
+                float ba=(0.25F+1.5F*c.buttSize)*(0.4F+0.6F*c.buttDepth);
                 butt=(gaussian(x-1.35F,y-by,1.45F,1.75F)
                      +gaussian(x+1.35F,y-by,1.45F,1.75F))*ba;
             }
