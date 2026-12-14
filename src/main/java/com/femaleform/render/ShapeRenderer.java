@@ -75,14 +75,50 @@ public final class ShapeRenderer {
         Profile p = Profile.of(0F, c.hips, 0.5F);
         for (int i = 0; i < 24; i++) {
             float y0 = i * 0.5F, y1 = y0 + 0.5F;
-            float w0 = 2F + p.thighExtra(y0), w1 = 2F + p.thighExtra(y1);
-            // Both legs share the same centered geometry; only their UV atlas regions differ.
-            band(e, out, light, overlay, r, g, b, a,
-                    -w0, -w1, y0, y1, depth, u, v, i * 0.5F, (i + 1) * 0.5F, 4);
+            float extra0 = p.thighExtra(y0), extra1 = p.thighExtra(y1);
+            // Keep the inner edge of each leg on its vanilla position. Expand
+            // only toward the outside, otherwise the two thighs drift together
+            // and overlap when the hips slider is increased.
+            float left0 = left ? -2F : -2F - extra0;
+            float left1 = left ? -2F : -2F - extra1;
+            float right0 = left ? 2F + extra0 : 2F;
+            float right1 = left ? 2F + extra1 : 2F;
+            legBand(e, out, light, overlay, r, g, b, a,
+                    left0, left1, right0, right1, y0, y1, depth,
+                    u, v, i * 0.5F, (i + 1) * 0.5F);
         }
-        // The leg UV top strip is four pixels above its front face.
-        cap(e, out, light, overlay, r, g, b, a, 2F + p.thighExtra(0F), 0F, depth, u, v - 4, true, 4);
-        cap(e, out, light, overlay, r, g, b, a, 2F, 12F, depth, u + 4, v - 4, false, 4);
+        // Match the asymmetric top silhouette; the bottom returns to vanilla width.
+        float topExtra = p.thighExtra(0F);
+        legCap(e, out, light, overlay, r, g, b, a,
+                left ? -2F : -2F - topExtra, left ? 2F + topExtra : 2F,
+                0F, depth, u, v - 4, true);
+        legCap(e, out, light, overlay, r, g, b, a,
+                -2F, 2F, 12F, depth, u + 4, v - 4, false);
+    }
+
+    private static void legBand(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
+                                 float r, float g, float b, float a,
+                                 float left0, float left1, float right0, float right1,
+                                 float y0, float y1, float d, int u, int v,
+                                 float texY0, float texY1) {
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,-d},{left1,y1,-d},{right1,y1,-d},{right0,y0,-d}},
+                u,v+texY0,u+4,v+texY1,0,0,-1);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,d},{right1,y1,d},{left1,y1,d},{left0,y0,d}},
+                u+8,v+texY0,u+12,v+texY1,0,0,1);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,d},{left1,y1,d},{left1,y1,-d},{left0,y0,-d}},
+                u-4,v+texY0,u,v+texY1,-1,0,0);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,-d},{right1,y1,-d},{right1,y1,d},{right0,y0,d}},
+                u+4,v+texY0,u+8,v+texY1,1,0,0);
+    }
+
+    private static void legCap(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
+                               float r, float g, float b, float a,
+                               float left, float right, float y, float d,
+                               int u, int v, boolean top) {
+        float[][] p = top
+                ? new float[][]{{left,y,-d},{left,y,d},{right,y,d},{right,y,-d}}
+                : new float[][]{{left,y,-d},{right,y,-d},{right,y,d},{left,y,d}};
+        quad(e,o,l,ov,r,g,b,a,p,u,v,u+4,v+4,0F,top?-1F:1F,0F);
     }
 
     private static void cap(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
