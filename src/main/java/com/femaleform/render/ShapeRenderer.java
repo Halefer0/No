@@ -98,14 +98,31 @@ public final class ShapeRenderer {
                                  float left0, float left1, float right0, float right1,
                                  float y0, float y1, float d, int u, int v,
                                  float texY0, float texY1) {
-        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,-d},{left1,y1,-d},{right1,y1,-d},{right0,y0,-d}},
-                u,v+texY0,u+4,v+texY1,0,0,-1);
-        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,d},{right1,y1,d},{left1,y1,d},{left0,y0,d}},
-                u+8,v+texY0,u+12,v+texY1,0,0,1);
-        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,d},{left1,y1,d},{left1,y1,-d},{left0,y0,-d}},
-                u-4,v+texY0,u,v+texY1,-1,0,0);
-        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,-d},{right1,y1,-d},{right1,y1,d},{right0,y0,d}},
-                u+4,v+texY0,u+8,v+texY1,1,0,0);
+        // Eight longitudinal facets approximate an oval thigh cross-section.
+        // The front and rear halves keep sampling their respective skin regions.
+        float center0 = (left0 + right0) * 0.5F;
+        float center1 = (left1 + right1) * 0.5F;
+        float radiusX0 = (right0 - left0) * 0.5F;
+        float radiusX1 = (right1 - left1) * 0.5F;
+        for (int face = 0; face < 8; face++) {
+            float a0 = -((float)Math.PI) + face * ((float)Math.PI / 4F);
+            float a1 = a0 + (float)Math.PI / 4F;
+            float mid = (a0 + a1) * 0.5F;
+            float x00 = center0 + radiusX0 * (float)Math.cos(a0);
+            float x01 = center1 + radiusX1 * (float)Math.cos(a0);
+            float x10 = center1 + radiusX1 * (float)Math.cos(a1);
+            float x11 = center0 + radiusX0 * (float)Math.cos(a1);
+            float z0a = d * (float)Math.sin(a0), z1a = d * (float)Math.sin(a1);
+            boolean front = Math.sin(mid) < 0F;
+            float texU0 = front ? u : u + 8F;
+            float texU1 = front ? u + 4F : u + 12F;
+            float nx = (float)Math.cos(mid);
+            float nz = (float)Math.sin(mid);
+            float[][] points = {
+                {x00,y0,z0a},{x01,y1,z0a},{x10,y1,z1a},{x11,y0,z1a}
+            };
+            quad(e,o,l,ov,r,g,b,a,points,texU0,v+texY0,texU1,v+texY1,nx,0F,nz);
+        }
     }
 
     private static void legCap(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
