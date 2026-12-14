@@ -1,22 +1,21 @@
 package com.halefer.wildfire.sobig;
 
-import com.wildfire.gui.screen.WildfireBreastCustomizationScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * Extends only the bust-size slider's upper bound.
- * Wildfire keeps ownership of the stored value, rendering and physics.
+ * Wildfire 2.8.1 creates the bust slider through its anonymous inner class
+ * WildfireBreastCustomizationScreen$1. The screen's init() method invokes
+ * that inner-class constructor, not WildfireSlider directly.
  */
-@Mixin(WildfireBreastCustomizationScreen.class)
+@Mixin(targets = "com.wildfire.gui.screen.WildfireBreastCustomizationScreen$1")
 public abstract class SoBig250Mixin {
     @ModifyArg(
-        method = "init",
+        method = "<init>",
         at = @At(
             value = "INVOKE",
-            target = "Lcom/wildfire/gui/WildfireSlider;<init>(IIIILnet/minecraft/text/Text;DDD)V",
-            ordinal = 0
+            target = "Lcom/wildfire/gui/WildfireSlider;<init>(IIIILnet/minecraft/text/Text;DDD)V"
         ),
         index = 6
     )
