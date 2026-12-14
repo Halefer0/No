@@ -13,7 +13,7 @@ public final class FormConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("femaleform.json");
     private static FormConfig instance;
     public boolean enabled = true;
-    public boolean physics = true;
+    public boolean chestButtEnabled = true;
     public float chestSize = 0.65F, chestSpacing = 0.45F, chestHeight = 0.50F, chestDepth = 0.50F;
     public float waist = 0.35F, waistHeight = 0.50F, hips = 0.55F;
     public float buttSize = 0.45F, buttHeight = 0.50F, buttDepth = 0.45F;
