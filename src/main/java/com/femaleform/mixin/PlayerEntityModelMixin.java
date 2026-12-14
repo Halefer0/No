@@ -14,16 +14,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityModel.class)
 public abstract class PlayerEntityModelMixin {
-    @Shadow @Final public ModelPart body;
+    // These six overlay parts are declared directly by PlayerEntityModel.
     @Shadow @Final public ModelPart jacket;
-    @Shadow @Final public ModelPart leftLeg;
-    @Shadow @Final public ModelPart rightLeg;
     @Shadow @Final public ModelPart leftPants;
     @Shadow @Final public ModelPart rightPants;
 
     @Inject(method="setAngles", at=@At("TAIL"))
     private void femaleform$registerParts(LivingEntity entity, float limbAngle, float limbDistance,
             float animationProgress, float headYaw, float headPitch, CallbackInfo ci) {
+        // body and leg parts belong to the superclass BipedEntityModel.
+        // They must be read through the target instance, not @Shadow'ed here:
+        // Mixin @Shadow resolves fields declared on the target class only.
+        PlayerEntityModel<?> model = (PlayerEntityModel<?>)(Object)this;
+        ModelPart body = model.body;
+        ModelPart leftLeg = model.leftLeg;
+        ModelPart rightLeg = model.rightLeg;
+
         FormConfig c=FormConfig.get();
         if(!c.enabled) {
             PartRegistry.unregister(body); PartRegistry.unregister(jacket);
