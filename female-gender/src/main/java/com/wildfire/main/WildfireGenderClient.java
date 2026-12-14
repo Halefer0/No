@@ -1,26 +1,36 @@
 package com.wildfire.main;
 
+import com.wildfire.main.config.PlayerGenderConfig;
+import com.wildfire.main.gui.GenderCustomizationScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.UUID;
+
 public final class WildfireGenderClient implements ClientModInitializer {
     private static KeyBinding openMenu;
+    private static PlayerGenderConfig playerConfig;
 
     @Override
     public void onInitializeClient() {
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.wildfire_gender.open_menu",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_G,
-            "category.wildfire_gender"
+            "key.wildfire_gender.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.wildfire_gender"
         ));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            if (client.player != null) playerConfig = PlayerGenderConfig.load(client.player.getUuid());
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> playerConfig = null);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
-                WildfireGender.LOGGER.info("Customization menu hook requested; renderer/UI port is being implemented.");
+                if (client.player != null) {
+                    if (playerConfig == null) playerConfig = PlayerGenderConfig.load(client.player.getUuid());
+                    client.setScreen(new GenderCustomizationScreen(client.currentScreen, playerConfig));
+                }
             }
         });
     }
