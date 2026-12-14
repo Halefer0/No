@@ -7,7 +7,7 @@ public final class Profile {
         this.waist=waist; this.hips=hips; this.waistY=waistY;
     }
     public static Profile of(float waist, float hips, float waistY) {
-        float w=clamp(waist)*1.25F, h=clamp(hips);
+        float w=clamp(waist)*1.25F, h=clampMassify(hips);
         if (w < 0.01F && h < 0.01F) return new Profile(0,0,6);
         return new Profile(w,h,6F+(clamp(waistY)-0.5F)*3F);
     }
@@ -20,5 +20,5 @@ public final class Profile {
     }
     private float hipCurve(float y) { return smooth(clamp((y-(waistY+0.25F))/Math.max(0.5F,12F-(waistY+0.25F)))); }
     private static float smooth(float x) { return x*x*(3F-2F*x); }
-    private static float clamp(float x) { return Math.max(0F,Math.min(1F,x)); }
+    private static float clampMassify(float x) { return Math.max(0F, Math.min(2.5F, x)); }\n    private static float clamp(float x) { return Math.max(0F,Math.min(1F,x)); }
 }
