@@ -2,7 +2,6 @@ package com.femaleform.render;
 
 import com.femaleform.config.FormConfig;
 import com.femaleform.geometry.Profile;
-import com.femaleform.physics.BodyPhysics;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Matrix3f;
@@ -57,12 +56,12 @@ public final class ShapeRenderer {
         if (c.chestButtEnabled && c.chestSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, true,
                     c.chestSize, c.chestSpacing, c.chestHeight, c.chestDepth,
-                    depth, u - 4, v - 4, BodyPhysics.chestOffset());
+                    depth, u - 4, v - 4);
         }
         if (c.chestButtEnabled && c.buttSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, false,
                     c.buttSize, 0F, c.buttHeight, c.buttDepth,
-                    depth, u - 4, v - 4, BodyPhysics.buttOffset());
+                    depth, u - 4, v - 4);
         }
     }
 
@@ -72,7 +71,7 @@ public final class ShapeRenderer {
         Profile p = Profile.of(0F, c.hips, 0.5F);
         for (int i = 0; i < 24; i++) {
             float y0 = i * 0.5F, y1 = y0 + 0.5F;
-            float extra0 = p.thighExtra(y0) + BodyPhysics.thighOffset() * (1F - y0 / 12F), extra1 = p.thighExtra(y1) + BodyPhysics.thighOffset() * (1F - y1 / 12F);
+            float extra0 = p.thighExtra(y0), extra1 = p.thighExtra(y1);
             // Keep the inner edge of each leg on its vanilla position. Expand
             // only toward the outside, otherwise the two thighs drift together
             // and overlap when the hips slider is increased.
@@ -85,7 +84,7 @@ public final class ShapeRenderer {
                     u, v, i * 0.5F, (i + 1) * 0.5F);
         }
         // Match the asymmetric top silhouette; the bottom returns to vanilla width.
-        float topExtra = p.thighExtra(0F) + BodyPhysics.thighOffset();
+        float topExtra = p.thighExtra(0F);
         legCap(e, out, light, overlay, r, g, b, a,
                 left ? -2F : -2F - topExtra, left ? 2F + topExtra : 2F,
                 0F, depth, u, v - 4, true);
@@ -98,31 +97,14 @@ public final class ShapeRenderer {
                                  float left0, float left1, float right0, float right1,
                                  float y0, float y1, float d, int u, int v,
                                  float texY0, float texY1) {
-        // Eight longitudinal facets approximate an oval thigh cross-section.
-        // The front and rear halves keep sampling their respective skin regions.
-        float center0 = (left0 + right0) * 0.5F;
-        float center1 = (left1 + right1) * 0.5F;
-        float radiusX0 = (right0 - left0) * 0.5F;
-        float radiusX1 = (right1 - left1) * 0.5F;
-        for (int face = 0; face < 8; face++) {
-            float a0 = -((float)Math.PI) + face * ((float)Math.PI / 4F);
-            float a1 = a0 + (float)Math.PI / 4F;
-            float mid = (a0 + a1) * 0.5F;
-            float x00 = center0 + radiusX0 * (float)Math.cos(a0);
-            float x01 = center1 + radiusX1 * (float)Math.cos(a0);
-            float x10 = center1 + radiusX1 * (float)Math.cos(a1);
-            float x11 = center0 + radiusX0 * (float)Math.cos(a1);
-            float z0a = d * (float)Math.sin(a0), z1a = d * (float)Math.sin(a1);
-            boolean front = Math.sin(mid) < 0F;
-            float texU0 = front ? u : u + 8F;
-            float texU1 = front ? u + 4F : u + 12F;
-            float nx = (float)Math.cos(mid);
-            float nz = (float)Math.sin(mid);
-            float[][] points = {
-                {x00,y0,z0a},{x01,y1,z0a},{x10,y1,z1a},{x11,y0,z1a}
-            };
-            quad(e,o,l,ov,r,g,b,a,points,texU0,v+texY0,texU1,v+texY1,nx,0F,nz);
-        }
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,-d},{left1,y1,-d},{right1,y1,-d},{right0,y0,-d}},
+                u,v+texY0,u+4,v+texY1,0,0,-1);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,d},{right1,y1,d},{left1,y1,d},{left0,y0,d}},
+                u+8,v+texY0,u+12,v+texY1,0,0,1);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,d},{left1,y1,d},{left1,y1,-d},{left0,y0,-d}},
+                u-4,v+texY0,u,v+texY1,-1,0,0);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,-d},{right1,y1,-d},{right1,y1,d},{right0,y0,d}},
+                u+4,v+texY0,u+8,v+texY1,1,0,0);
     }
 
     private static void legCap(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
@@ -163,19 +145,19 @@ public final class ShapeRenderer {
     private static void profiledBump(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
                                      float r, float g, float b, float a, Profile profile,
                                      boolean front, float size, float spacing, float height,
-                                     float depthSetting, float torsoDepth, int u0, int v0, float motion) {
-        size = clampMassify(size);
-        float span = front ? 3.0F + 2.0F * size : 2.8F + 1.8F * size;
+                                     float depthSetting, float torsoDepth, int u0, int v0) {
+        size = clamp01(size);
+        float span = front ? 3.0F + size : 2.8F + 1.2F * size;
         float inner = front ? 0.1F + 0.8F * clamp01(spacing) : 0.12F;
         float top = (front ? 1.25F : 7.6F) + 2F * (clamp01(height) - 0.5F);
-        float h = front ? 2.5F + 2.6F * size : 3F + 2.2F * size;
+        float h = front ? 2.5F + 2F * size : 3F + 1.6F * size;
         if (!front && top + h > 12F) top = 12F - h;
         float bottom = top + h;
         float limit = profile == null ? 4F : profile.halfWidth((top + bottom) * 0.5F);
-        inner = Math.min(inner, limit * 0.35F);
-        float outer = inner + span;
-        float bumpDepth = 0.5F * (0.5F + 2.0F * size + clamp01(depthSetting));
-        int layers = Math.max(2, Math.min(16, Math.round(bumpDepth / 0.25F)));
+        if (inner + span > limit) inner = Math.max(0F, limit - span);
+        float outer = Math.min(inner + span, limit);
+        float bumpDepth = 0.5F * (0.5F + 2.5F * size + clamp01(depthSetting));
+        int layers = Math.max(1, Math.min(6, Math.round(bumpDepth / 0.5F)));
         float insetX = (front ? 0.22F : 0.18F) * (outer - inner);
         float insetTop = (front ? 0.30F : 0.25F) * h;
         float insetBottom = (front ? 0.12F : 0.12F) * h;
@@ -188,12 +170,10 @@ public final class ShapeRenderer {
                 float t1 = (float)(i + 1) / layers;
                 float in0 = inner + insetX * t0, out0 = outer - insetX * t0;
                 float in1 = inner + insetX * t1, out1 = outer - insetX * t1;
-                float wave0 = motion * (0.55F + 0.45F * (float)Math.sin(t0 * Math.PI));
-                float wave1 = motion * (0.55F + 0.45F * (float)Math.sin(t1 * Math.PI));
-                float top0 = top + insetTop * t0 + wave0 * 0.16F, top1 = top + insetTop * t1 + wave1 * 0.16F;
-                float bot0 = bottom - insetBottom * t0 + wave0 * 0.16F, bot1 = bottom - insetBottom * t1 + wave1 * 0.16F;
-                float z0 = baseZ + zSign * bumpDepth * (float)Math.sin(t0 * Math.PI * 0.5F) + wave0;
-                float z1 = baseZ + zSign * bumpDepth * (float)Math.sin(t1 * Math.PI * 0.5F) + wave1;
+                float top0 = top + insetTop * t0, top1 = top + insetTop * t1;
+                float bot0 = bottom - insetBottom * t0, bot1 = bottom - insetBottom * t1;
+                float z0 = baseZ + zSign * bumpDepth * t0;
+                float z1 = baseZ + zSign * bumpDepth * t1;
 
                 float xIn0 = side * in0, xOut0 = side * out0;
                 float xIn1 = side * in1, xOut1 = side * out1;
@@ -247,10 +227,6 @@ public final class ShapeRenderer {
              .color(r,g,b,a).texture(texU/64F,texV/64F)
              .overlay(overlay).light(light).normal(normal,nx,ny,nz).next();
         }
-    }
-
-    private static float clampMassify(float value) {
-        return Float.isNaN(value) || Float.isInfinite(value) ? 0F : Math.max(0F, Math.min(2.5F, value));
     }
 
     private static float clamp01(float value) {
