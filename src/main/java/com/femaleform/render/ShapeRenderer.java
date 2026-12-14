@@ -53,12 +53,12 @@ public final class ShapeRenderer {
         // Match the original mod's profiled, layered bump layout. Its UVs are
         // projected from the torso skin surface instead of sampling tiny fixed
         // 4x4 patches (which caused the visible texture smearing in the port).
-        if (c.chestSize > 0.01F) {
+        if (c.chestButtEnabled && c.chestSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, true,
                     c.chestSize, c.chestSpacing, c.chestHeight, c.chestDepth,
                     depth, u - 4, v - 4);
         }
-        if (c.buttSize > 0.01F) {
+        if (c.chestButtEnabled && c.buttSize > 0.01F) {
             profiledBump(e, out, light, overlay, r, g, b, a, p, false,
                     c.buttSize, 0F, c.buttHeight, c.buttDepth,
                     depth, u - 4, v - 4);
@@ -146,71 +146,67 @@ public final class ShapeRenderer {
      * Recreates the original Female Form layered bump geometry. The source mod
      * projects each bump vertex back onto the torso's front/back skin UV region.
      */
+    /**
+     * Rounded half-ellipsoid bumps. The old port used stacked rectangular
+     * layers, which produced visibly flattened side walls.
+     */
     private static void profiledBump(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
                                      float r, float g, float b, float a, Profile profile,
                                      boolean front, float size, float spacing, float height,
                                      float depthSetting, float torsoDepth, int u0, int v0) {
         size = clamp01(size);
-        float span = front ? 3.0F + size : 2.12F + 0.8F * size;
+        float requestedSpan = front ? 3.0F + size : 2.12F + 0.8F * size;
         float inner = front ? 0.1F + 0.8F * clamp01(spacing) : 0.12F;
         float top = (front ? 1.25F : 7.6F) + 2F * (clamp01(height) - 0.5F);
         float h = front ? 2.5F + 2F * size : 3F + 1.6F * size;
         if (!front && top + h > 12F) top = 12F - h;
         float bottom = top + h;
-        float limit = profile == null ? 4F : profile.halfWidth((top + bottom) * 0.5F);
-        if (inner + span > limit) inner = Math.max(0F, limit - span);
-        float outer = Math.min(inner + span, limit);
+        float centerY = (top + bottom) * 0.5F;
+        float halfWidth = profile == null ? 4F : profile.halfWidth(centerY);
+        float span = Math.min(requestedSpan, Math.max(0.65F, halfWidth - inner));
+        float radiusX = span * 0.5F;
+        float radiusY = h * 0.5F;
         float bumpDepth = 0.5F * (0.5F + 2.5F * size + clamp01(depthSetting));
-        int layers = Math.max(1, Math.min(6, Math.round(bumpDepth / 0.5F)));
-        float insetX = (front ? 0.22F : 0.18F) * (outer - inner);
-        float insetTop = (front ? 0.30F : 0.25F) * h;
-        float insetBottom = (front ? 0.12F : 0.12F) * h;
         float zSign = front ? -1F : 1F;
         float baseZ = zSign * torsoDepth;
+        final int rings = 8;
+        final int segments = 20;
 
         for (int side : new int[]{-1, 1}) {
-            for (int i = 0; i < layers; i++) {
-                float t0 = layers == 1 ? 0F : (float)i / layers;
-                float t1 = (float)(i + 1) / layers;
-                float in0 = inner + insetX * t0, out0 = outer - insetX * t0;
-                float in1 = inner + insetX * t1, out1 = outer - insetX * t1;
-                float top0 = top + insetTop * t0, top1 = top + insetTop * t1;
-                float bot0 = bottom - insetBottom * t0, bot1 = bottom - insetBottom * t1;
-                float z0 = baseZ + zSign * bumpDepth * t0;
-                float z1 = baseZ + zSign * bumpDepth * t1;
+            float centerX = side * (inner + radiusX);
+            for (int ring = 0; ring < rings; ring++) {
+                float radial0 = (float) ring / rings;
+                float radial1 = (float) (ring + 1) / rings;
+                for (int seg = 0; seg < segments; seg++) {
+                    double a0 = (Math.PI * 2.0 * seg) / segments;
+                    double a1 = (Math.PI * 2.0 * (seg + 1)) / segments;
+                    float[][] points = new float[4][3];
+                    setDomePoint(points[0], centerX, centerY, radiusX, radiusY, baseZ, zSign, bumpDepth, radial0, a0);
+                    setDomePoint(points[1], centerX, centerY, radiusX, radiusY, baseZ, zSign, bumpDepth, radial1, a0);
+                    setDomePoint(points[2], centerX, centerY, radiusX, radiusY, baseZ, zSign, bumpDepth, radial1, a1);
+                    setDomePoint(points[3], centerX, centerY, radiusX, radiusY, baseZ, zSign, bumpDepth, radial0, a1);
 
-                float xIn0 = side * in0, xOut0 = side * out0;
-                float xIn1 = side * in1, xOut1 = side * out1;
-                float[][] frontFace = {
-                    {xIn1, top1, z1}, {xOut1, top1, z1},
-                    {xOut1, bot1, z1}, {xIn1, bot1, z1}
-                };
-                projectedQuad(e,o,l,ov,r,g,b,a,frontFace,profile,front,u0,v0,0F,0F,zSign);
-
-                // Stepped top and bottom bevels between consecutive layers.
-                float[][] topFace = {
-                    {xIn0,top0,z0},{xOut0,top0,z0},
-                    {xOut1,top1,z1},{xIn1,top1,z1}
-                };
-                projectedQuad(e,o,l,ov,r,g,b,a,topFace,profile,front,u0,v0,0F,-1F,0F);
-                float[][] bottomFace = {
-                    {xIn0,bot0,z0},{xIn1,bot1,z1},
-                    {xOut1,bot1,z1},{xOut0,bot0,z0}
-                };
-                projectedQuad(e,o,l,ov,r,g,b,a,bottomFace,profile,front,u0,v0,0F,1F,0F);
-
-                float[][] innerFace = {
-                    {xIn0,top0,z0},{xIn1,top1,z1},
-                    {xIn1,bot1,z1},{xIn0,bot0,z0}
-                };
-                projectedQuad(e,o,l,ov,r,g,b,a,innerFace,profile,front,u0,v0,-(float)side,0F,0F);
-                float[][] outerFace = {
-                    {xOut0,top0,z0},{xOut0,bot0,z0},
-                    {xOut1,bot1,z1},{xOut1,top1,z1}
-                };
-                projectedQuad(e,o,l,ov,r,g,b,a,outerFace,profile,front,u0,v0,(float)side,0F,0F);
+                    float midAngle = (float) ((a0 + a1) * 0.5);
+                    float midRadial = (radial0 + radial1) * 0.5F;
+                    float nx = (float)Math.cos(midAngle) * midRadial / Math.max(0.01F, radiusX);
+                    float ny = (float)Math.sin(midAngle) * midRadial / Math.max(0.01F, radiusY);
+                    float nz = (float)Math.sqrt(Math.max(0.001F, 1F - midRadial * midRadial)) / Math.max(0.01F, bumpDepth);
+                    float normalLength = (float)Math.sqrt(nx*nx + ny*ny + nz*nz);
+                    nx /= normalLength; ny /= normalLength; nz = zSign * nz / normalLength;
+                    projectedQuad(e,o,l,ov,r,g,b,a,points,profile,front,u0,v0,nx,ny,nz);
+                }
             }
         }
+    }
+
+    private static void setDomePoint(float[] out, float cx, float cy, float rx, float ry,
+                                     float baseZ, float zSign, float depth,
+                                     float radial, double angle) {
+        float cos = (float)Math.cos(angle);
+        float sin = (float)Math.sin(angle);
+        out[0] = cx + rx * radial * cos;
+        out[1] = cy + ry * radial * sin;
+        out[2] = baseZ + zSign * depth * (float)Math.sqrt(Math.max(0F, 1F-radial*radial));
     }
 
     private static void projectedQuad(MatrixStack.Entry e, VertexConsumer o, int light, int overlay,
