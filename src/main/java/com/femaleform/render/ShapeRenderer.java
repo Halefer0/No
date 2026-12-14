@@ -51,21 +51,38 @@ public final class ShapeRenderer {
         cap(e, out, light, overlay, r, g, b, a, bottomWidth, 12F, depth, u + 8, v - 4, false, 8);
 
         if (c.chestSize > 0.01F) {
-            float spread = 0.55F + c.chestSpacing * 0.75F;
-            float radius = 0.45F + c.chestSize * 0.95F;
-            float top = 1.8F + c.chestHeight * 1.8F, bottom = top + 1.9F;
+            // Anchor the two forms symmetrically on the upper-front torso.
+            // Height is a centre offset, so changing it cannot stretch the form
+            // down into the waist or move only one edge of the shape.
+            float spread = 0.85F + c.chestSpacing * 0.55F;
+            float radius = 0.62F + c.chestSize * 0.68F;
+            float centerY = 3.0F + (0.5F - c.chestHeight) * 2.0F;
+            float halfHeight = 0.95F;
+            float top = centerY - halfHeight, bottom = centerY + halfHeight;
+            float frontZ = -depth - 0.10F - c.chestDepth;
             bump(e, out, light, overlay, r, g, b, a,
                     -spread - radius, -spread + radius, top, bottom,
-                    -depth - 0.12F - c.chestDepth, 20, v + 8);
+                    frontZ, 20, v + 8);
             bump(e, out, light, overlay, r, g, b, a,
                     spread - radius, spread + radius, top, bottom,
-                    -depth - 0.12F - c.chestDepth, 24, v + 8);
+                    frontZ, 24, v + 8);
         }
         if (c.buttSize > 0.01F) {
-            float w = 1.0F + c.buttSize * 1.1F;
-            float top = 8.3F + c.buttHeight * 1.2F, bottom = top + 2.0F;
-            bump(e, out, light, overlay, r, g, b, a, -w, w, top, bottom,
-                    depth + 0.12F + c.buttDepth, 32, v + 8);
+            // Two cheek volumes, each centred over its corresponding leg.
+            // The previous single narrow box sat on the spine instead of the
+            // left/right gluteal areas.
+            float cheekCenter = 1.35F;
+            float cheekRadius = 0.92F + c.buttSize * 0.72F;
+            float centerY = 9.45F + (0.5F - c.buttHeight) * 2.0F;
+            float halfHeight = 1.15F;
+            float top = centerY - halfHeight, bottom = centerY + halfHeight;
+            float backZ = depth + 0.10F + c.buttDepth;
+            bump(e, out, light, overlay, r, g, b, a,
+                    -cheekCenter - cheekRadius, -cheekCenter + cheekRadius,
+                    top, bottom, backZ, 32, v + 8);
+            bump(e, out, light, overlay, r, g, b, a,
+                    cheekCenter - cheekRadius, cheekCenter + cheekRadius,
+                    top, bottom, backZ, 36, v + 8);
         }
     }
 
