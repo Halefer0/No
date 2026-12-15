@@ -13,7 +13,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Reads the Female Gender armor data-pack JSON format. */
@@ -53,9 +52,8 @@ public final class GenderArmorConfig {
 
     private static GenderArmorConfig load(Identifier id) {
         try {
-            Optional<Resource> optional = MinecraftClient.getInstance().getResourceManager().getResource(id);
-            if (!optional.isPresent()) return EMPTY;
-            try (InputStream stream = optional.get().getInputStream();
+            Resource resource = MinecraftClient.getInstance().getResourceManager().getResource(id);
+            try (InputStream stream = resource.getInputStream();
                  InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 JsonObject json = new JsonParser().parse(reader).getAsJsonObject();
                 boolean covers = bool(json, "covers_breasts", true);
