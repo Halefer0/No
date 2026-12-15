@@ -60,6 +60,8 @@ public final class PlayerGenderConfig {
         PlayerGenderConfig config = new PlayerGenderConfig(playerId);
         Path file = DIRECTORY.resolve(playerId + ".json");
         if (!Files.isRegularFile(file)) {
+            config.validate();
+            config.clampToSettings();
             OverLimitsBridge.loadOverrides(config);
             config.validate();
             CACHE.put(playerId, config);
@@ -85,6 +87,8 @@ public final class PlayerGenderConfig {
         } catch (Exception error) {
             System.err.println("[wildfire_gender] Could not load player settings: " + error);
         }
+        config.validate();
+        config.clampToSettings();
         OverLimitsBridge.loadOverrides(config);
         config.validate();
         CACHE.put(playerId, config);
@@ -114,6 +118,21 @@ public final class PlayerGenderConfig {
     }
 
     public UUID getPlayerId() { return playerId; }
+
+    private void clampToSettings() {
+        bustSize = clampToRange(bustSize, WildfireGenderSettings.BUST_SIZE);
+        offsetX = clampToRange(offsetX, WildfireGenderSettings.OFFSET_X);
+        offsetY = clampToRange(offsetY, WildfireGenderSettings.OFFSET_Y);
+        offsetZ = clampToRange(offsetZ, WildfireGenderSettings.OFFSET_Z);
+        cleavage = clampToRange(cleavage, WildfireGenderSettings.CLEAVAGE);
+        voicePitch = clampToRange(voicePitch, WildfireGenderSettings.VOICE_PITCH);
+        bounceMultiplier = clampToRange(bounceMultiplier, WildfireGenderSettings.BOUNCE);
+        floppyMultiplier = clampToRange(floppyMultiplier, WildfireGenderSettings.FLOPPY);
+    }
+
+    private static float clampToRange(float value, WildfireGenderSettings.FloatSetting setting) {
+        return Math.max(setting.getMin(), Math.min(setting.getMax(), value));
+    }
 
     public void applyToSettings() {
         WildfireGenderSettings.BUST_SIZE.set(bustSize);
