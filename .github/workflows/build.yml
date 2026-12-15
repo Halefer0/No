@@ -19,30 +19,6 @@ jobs:
           gradle-version: '8.7'
       - name: Build addon
         run: gradle --no-daemon clean :overlimits:build
-      - name: Inspect Female Gender Mod 3.0.1 rendering API (diagnostic)
-        if: always()
-        shell: bash
-        run: |
-          set +e
-          find ~/.gradle/caches -type f -name '*.jar' -print0 | while IFS= read -r -d '' J; do
-            if jar tf "$J" 2>/dev/null | grep -q '^com/wildfire/render/GenderLayer.class$'; then
-              echo "FGM_RENDER_JAR=$J"
-              jar tf "$J" | grep -E 'com/wildfire/(render|main/config)/.*(GenderLayer|BreastSide|Configuration|FloatConfigKey)'
-              javap -classpath "$J" -p com.wildfire.render.GenderLayer 2>&1 | head -100
-              javap -classpath "$J" -p -c -l com.wildfire.render.GenderLayer 2>&1 | sed -n '/private void renderBreastWithTransforms/,/private void renderBreast(/p' | head -360
-              echo "=== ALL FGM CLASSES ==="
-              jar tf "$J" | grep '^com/wildfire/' | head -500
-              javap -classpath "$J" -p com.wildfire.main.config.Configuration 2>&1 | head -220
-              javap -classpath "$J" -p -c com.wildfire.main.config.Configuration 2>&1 | grep -A8 -B3 -E 'BUST_SIZE|BREASTS_OFFSET|BOUNCE_MULTIPLIER|FLOPPY_MULTIPLIER' | head -220
-              javap -classpath "$J" -p com.wildfire.main.config.FloatConfigKey 2>&1 | head -180
-              javap -classpath "$J" -p com.wildfire.main.GenderPlayer 2>&1 | head -220
-              javap -classpath "$J" -p -c com.wildfire.main.GenderPlayer 2>&1 | head -500
-              javap -classpath "$J" -p com.wildfire.main.Breasts 2>&1 | head -160
-              javap -classpath "$J" -p com.wildfire.main.WildfireGender 2>&1 | head -180
-              javap -classpath "$J" -p com.wildfire.mixins.PlayerEntityMixin 2>&1 | head -180
-              javap -classpath "$J" -p com.wildfire.main.entitydata.EntityConfig 2>&1 | head -140
-            fi
-          done
       - name: Verify jar metadata, mixins and Java target
         shell: bash
         run: |
@@ -53,6 +29,7 @@ jobs:
           jar tf "$JAR" | grep -q '^wildfireoverlimits.mixins.json$'
           jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/ConfigurationLimitMixin.class'
           jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/GenderLayerMixin.class'
+          jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/LocalSaveMixin.class'
           python3 - "$JAR" <<'PY'
           import json,sys,zipfile,struct
           with zipfile.ZipFile(sys.argv[1]) as z:
@@ -63,6 +40,7 @@ jobs:
               assert m['depends']['wildfire_gender']=='*'
               assert 'ConfigurationLimitMixin' in x['client']
               assert 'GenderLayerMixin' in x['client']
+              assert 'LocalSaveMixin' in x['client']
               cls=next(n for n in z.namelist() if n.endswith('WildfireOverlimits.class'))
               assert struct.unpack('>H',z.read(cls)[6:8])[0]==61
           print('Verified Fabric 1.20.1 metadata, mixin entries and Java 17 bytecode.')
