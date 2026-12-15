@@ -40,21 +40,21 @@ public final class GenderBreastRenderer {
 
         matrices.push();
         model.body.rotate(matrices);
-        renderSide(base, matrices, light, true, config, zOffset, rotation, outward, scale);
-        renderSide(base, matrices, light, false, config, zOffset, rotation, outward, scale);
+        renderSide(base, matrices, light, true, false, config, zOffset, rotation, outward, scale);
+        renderSide(base, matrices, light, false, false, config, zOffset, rotation, outward, scale);
         if (model.jacket.visible) {
             matrices.push();
             matrices.translate(0, 0, -0.015f);
             matrices.scale(1.05f, 1.05f, 1.05f);
-            renderSide(base, matrices, light, true, config, zOffset, rotation, outward, scale);
-            renderSide(base, matrices, light, false, config, zOffset, rotation, outward, scale);
+            renderSide(base, matrices, light, true, true, config, zOffset, rotation, outward, scale);
+            renderSide(base, matrices, light, false, true, config, zOffset, rotation, outward, scale);
             matrices.pop();
         }
         matrices.pop();
     }
 
     private static void renderSide(VertexConsumer consumer, MatrixStack matrices, int light,
-                                   boolean left, PlayerGenderConfig config, float zOffset,
+                                   boolean left, boolean overlay, PlayerGenderConfig config, float zOffset,
                                    float rotation, float outward, float scale) {
         matrices.push();
         float sign = left ? -1.0f : 1.0f;
@@ -65,7 +65,7 @@ public final class GenderBreastRenderer {
         if (!config.uniboob) matrices.translate(-sign * 0.125, 0, 0);
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-35.0f * rotation));
         matrices.scale(scale, scale, scale);
-        drawFiveFaceBox(consumer, matrices, light, left, false);
+        drawFiveFaceBox(consumer, matrices, light, left, overlay);
         matrices.pop();
     }
 
