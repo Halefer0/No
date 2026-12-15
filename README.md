@@ -1,17 +1,20 @@
-# Female Gender Mod 5.0.0 + Over The Limits 1.1.8 — Fabric 1.17.1 port
+# Female Gender Mod 5.0.0 + Over The Limits 1.1.8 — Fabric 1.17.1
 
-This branch is a clean, separate port workspace. It does not reuse the previously converted 2.8.1 JAR or the unrelated FemaleForm project.
+Separate port workspace for the exact two supplied JARs. The old 2.8.1 conversion is not used as the implementation base.
 
-## Modules
-- `female-gender/`: target mod ID `wildfire_gender`, based on the supplied Female Gender Mod 5.0.0-Beta.3+1.21.11 artifact.
-- `overlimits/`: target mod ID `wildfireoverlimits`, based on the supplied Over The Limits 1.1.8 artifact; depends on the first module.
+## Current implementation
+- Fabric Loom multi-module project targeting Minecraft 1.17.1 / Java 16.
+- Female Gender module metadata and bootstrap entrypoints.
+- Per-player JSON configuration using the 5.0.0 setting names and default preset data.
+- Native 1.17.1 customization screen with sliders and toggles; player settings save to config/FemaleGenderMod/<uuid>.json.
+- Over The Limits module with the original 1.1.8 limit fields/defaults, mod enable toggle, and local override JSON key layout.
+- Over The Limits configured ranges are applied to the shared setting-range API in the core module.
 
-## Target
-- Minecraft 1.17.1
-- Fabric Loader 0.12.12+
-- Java 16
+## Not finished
+- Breast geometry renderer and skin/jacket UV mapping.
+- Runtime spring/damper breast physics.
+- Armor-aware rendering, UV editor, full preset UI, and network synchronization.
+- Applying/restoring local over-limit overrides to the live player configuration.
+- In-game testing.
 
-## Port status
-This commit establishes the separate Gradle modules, correct target metadata, independent artifact names, and CI verification for both JARs. It is an implementation scaffold, not a feature-complete port yet. The rendering/model/configuration behavior and Over The Limits hooks still need to be ported and tested before either artifact can be called finished.
-
-The supplied 5.0.0 and 1.1.8 JARs are the behavioral references. Their Java 21 bytecode and newer Minecraft APIs are not copied into the 1.17.1 runtime.
+The current branch is active port work. Neither JAR should be treated as a complete release until the renderer, physics, override application, and build verification are complete.
