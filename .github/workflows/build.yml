@@ -32,6 +32,9 @@ jobs:
           jar tf "$FEMALE" | grep -q '^wildfire_gender.mixins.json$'
           jar tf "$FEMALE" | grep -q '^wildfire_gender.refmap.json$'
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/render/GenderBreastRenderer.class'
+          jar tf "$FEMALE" | grep -q 'com/wildfire/main/config/PlayerGenderConfig.class'
+          jar tf "$FEMALE" | grep -q 'com/wildfire/main/config/OverLimitsBridge.class'
+          jar tf "$FEMALE" | grep -q 'com/wildfire/main/gui/GenderCustomizationScreen.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/physics/BreastPhysicsSimulator.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/armor/GenderArmorConfig.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/ArmorFeatureRendererMixin.class'
@@ -44,6 +47,8 @@ jobs:
 
           jar tf "$OVER" | grep -q '^fabric.mod.json$'
           jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/SurgeryConfig.class'
+          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/ModConfigManager.class'
+          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/WildfireOverlimits.class'
           jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/overrides/LocalOverrideStore.class'
           unzip -p "$OVER" fabric.mod.json | grep -q '"id": "wildfireoverlimits"'
           unzip -p "$OVER" fabric.mod.json | grep -q '"wildfire_gender": "*"'
