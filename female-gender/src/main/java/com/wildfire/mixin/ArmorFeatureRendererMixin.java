@@ -1,6 +1,7 @@
 package com.wildfire.mixin;
 
 import com.wildfire.main.render.GenderBreastRenderer;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -20,9 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Adds the breast mesh to the chest-armor pass using the armor's own texture. */
 @Mixin(ArmorFeatureRenderer.class)
 public abstract class ArmorFeatureRendererMixin {
-    @Shadow private Identifier getArmorTexture(ArmorItem item, boolean legs, String overlay) {
-        throw new AssertionError();
-    }
+    @Shadow private abstract Identifier getArmorTexture(ArmorItem item, boolean legs, String overlay);
 
     @Inject(method = "renderArmor", at = @At("TAIL"))
     private void wildfire$renderArmorBreasts(MatrixStack matrices, VertexConsumerProvider consumers,
@@ -37,7 +36,7 @@ public abstract class ArmorFeatureRendererMixin {
         if (player instanceof net.minecraft.client.network.AbstractClientPlayerEntity) {
             GenderBreastRenderer.renderArmor(
                 (net.minecraft.client.network.AbstractClientPlayerEntity) player,
-                model, matrices, consumers, light, 0.0f, texture
+                model, matrices, consumers, light, MinecraftClient.getInstance().getTickDelta(), texture
             );
         }
     }
