@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'wildfire-1.17.1-port'
-include 'female-gender', 'overlimits'
+include 'female-gender', 'overlimits', 'so-big-250'
