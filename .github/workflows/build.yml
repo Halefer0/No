@@ -1,4 +1,4 @@
-name: Build Fabric 1.17.1
+name: Build FemaleForm Fabric 1.20.1
 on:
   push:
   pull_request:
@@ -11,14 +11,14 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '16'
-      - uses: gradle/actions/setup-gradle@v3
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '7.3.3'
-      - name: Build
+          gradle-version: '8.6'
+      - name: Build FemaleForm
         run: gradle build
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: femaleform-fabric-1.17.1
+          name: femaleform-fabric-1.20.1
           path: build/libs/*.jar
