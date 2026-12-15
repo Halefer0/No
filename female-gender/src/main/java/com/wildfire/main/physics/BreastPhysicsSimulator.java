@@ -1,6 +1,8 @@
 package com.wildfire.main.physics;
 
 import com.wildfire.main.config.PlayerGenderConfig;
+import com.wildfire.main.armor.GenderArmorConfig;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.MathHelper;
@@ -28,9 +30,11 @@ public final class BreastPhysicsSimulator {
             active.add(id);
             PlayerGenderConfig config = PlayerGenderConfig.getForRender(id);
             Pair pair = STATES.computeIfAbsent(id, ignored -> new Pair(id.hashCode()));
+            GenderArmorConfig armor = GenderArmorConfig.resolve(player.getEquippedStack(EquipmentSlot.CHEST));
+            float armorFactor = armor.coversBreasts() ? 1.0f - armor.resistance() : 1.0f;
             if (config.breastPhysics && config.gender == 0 && config.bustSize > 0.02f) {
-                pair.left.tick(player, config, -1);
-                pair.right.tick(player, config, 1);
+                pair.left.tick(player, config, -1, armorFactor);
+                pair.right.tick(player, config, 1, armorFactor);
             } else {
                 pair.left.reset(player, config);
                 pair.right.reset(player, config);
@@ -81,7 +85,7 @@ public final class BreastPhysicsSimulator {
             breastSize = preBreastSize = config.bustSize;
         }
 
-        void tick(AbstractClientPlayerEntity player, PlayerGenderConfig config, int side) {
+        void tick(AbstractClientPlayerEntity player, PlayerGenderConfig config, int side, float armorFactor) {
             preX = x; preY = y; preRotation = rotation; preBreastSize = breastSize;
             Vec3d currentPosition = player.getPos();
             if (previousPosition == null) {
@@ -108,9 +112,9 @@ public final class BreastPhysicsSimulator {
             }
             previousVerticalVelocity = (float) verticalVelocity;
 
-            float breastWeight = targetBreastSize * 1.25f;
+            float breastWeight = targetBreastSize * 1.25f * armorFactor;
             float bounceIntensity = targetBreastSize * 3.0f
-                * Math.round(config.bounceMultiplier * 3.0f * 100.0f) / 100.0f;
+                * Math.round(config.bounceMultiplier * 3.0f * 100.0f) / 100.0f * armorFactor;
             float bodyTurn = -(yawDelta / 15.0f) * bounceIntensity;
             targetY = (float) motion.y * bounceIntensity + breastWeight;
             targetRotation = bodyTurn + (float) motion.y * bounceIntensity * randomSign;

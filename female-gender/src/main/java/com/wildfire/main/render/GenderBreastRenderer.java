@@ -1,6 +1,7 @@
 package com.wildfire.main.render;
 
 import com.wildfire.main.config.PlayerGenderConfig;
+import com.wildfire.main.armor.GenderArmorConfig;
 import com.wildfire.main.physics.BreastPhysicsSimulator;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -22,8 +23,10 @@ public final class GenderBreastRenderer {
         if (player.isInvisible()) return;
         PlayerGenderConfig config = PlayerGenderConfig.getForRender(player.getUuid());
         if (config.gender != 0) return;
-        boolean chestplateOccupied = !player.getEquippedStack(EquipmentSlot.CHEST).isEmpty();
-        if (chestplateOccupied && !config.showInArmor) return;
+        GenderArmorConfig armor = GenderArmorConfig.resolve(player.getEquippedStack(EquipmentSlot.CHEST));
+        boolean chestplateOccupied = armor.coversBreasts();
+        if (armor.hideBreasts() || (chestplateOccupied && !config.showInArmor)) return;
+        boolean bounceEnabled = config.breastPhysics && (!chestplateOccupied || armor.resistance() < 1.0f);
 
         BreastPhysicsSimulator.Pose leftPose = BreastPhysicsSimulator.get(
             player.getUuid(), true, tickDelta, config.uniboob, config.bustSize);
@@ -38,7 +41,7 @@ public final class GenderBreastRenderer {
         VertexConsumer base = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(player.getSkinTexture()));
         matrices.push();
         model.body.rotate(matrices);
-        renderSide(player, base, matrices, light, tickDelta, true, false, config, chestplateOccupied, zOffset, breastSize, outward);
+        renderSide(player, base, matrices, light, tickDelta, true, false, config, chestplateOccupied, bounceEnabled, zOffset, breastSize, outward);
         renderSide(player, base, matrices, light, tickDelta, false, false, config, chestplateOccupied, zOffset, breastSize, outward);
         if (model.jacket.visible) {
             matrices.push();
@@ -53,23 +56,23 @@ public final class GenderBreastRenderer {
 
     private static void renderSide(AbstractClientPlayerEntity player, VertexConsumer consumer, MatrixStack matrices,
                                    int light, float tickDelta, boolean left, boolean overlay, PlayerGenderConfig config,
-                                   boolean chestplateOccupied, float zOffset, float breastSize, float outward) {
+                                   boolean chestplateOccupied, boolean bounceEnabled, float zOffset, float breastSize, float outward) {
         matrices.push();
         float sign = left ? -1.0f : 1.0f;
         BreastPhysicsSimulator.Pose physics = BreastPhysicsSimulator.get(
             player.getUuid(), left, tickDelta, config.uniboob, config.bustSize);
-        if (config.breastPhysics) matrices.translate(physics.x / 32.0f, physics.y / 32.0f, 0);
+        if (bounceEnabled) matrices.translate(physics.x / 32.0f, physics.y / 32.0f, 0);
         float offsetX = Math.round(config.offsetX * 10.0f) / 10.0f;
         float offsetY = -Math.round(config.offsetY * 10.0f) / 10.0f;
         float offsetZ = -Math.round(config.offsetZ * 10.0f) / 10.0f;
         matrices.translate(sign * offsetX * 0.0625f, 0.05625f + offsetY * 0.0625f,
             zOffset - 0.125f + offsetZ * 0.0425f);
         if (!config.uniboob) matrices.translate(sign * 0.125f, 0, 0);
-        if (config.breastPhysics) matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(physics.rotation));
+        if (bounceEnabled) matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(physics.rotation));
         if (!config.uniboob) matrices.translate(-sign * 0.125f, 0, 0);
 
         float rotation = breastSize;
-        if (config.breastPhysics) {
+        if (bounceEnabled) {
             matrices.translate(0, -0.035f * breastSize, 0);
             rotation -= physics.y / 12.0f;
         }
