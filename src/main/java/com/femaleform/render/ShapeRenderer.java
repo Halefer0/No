@@ -36,154 +36,85 @@ public final class ShapeRenderer {
     }
 
     private static void torso(MatrixStack.Entry e, VertexConsumer out, int light, int overlay,
-                              float r, float g, float b, float a, Profile profile, float depth,
+                              float r, float g, float b, float a, Profile p, float depth,
                               int u, int v, FormConfig c) {
-        // A continuous torso surface: chest and gluteal volume are displacement
-        // fields on the torso itself, never separate cuboids or layered plates.
-        final int nx = 16, ny = 24;
-        for (int j = 0; j < ny; j++) {
-            float y0 = 12F * j / ny, y1 = 12F * (j + 1) / ny;
-            float w0 = profile.halfWidth(y0), w1 = profile.halfWidth(y1);
-            for (int i = 0; i < nx; i++) {
-                float x00 = -w0 + 2F*w0*i/nx, x01 = -w0 + 2F*w0*(i+1)/nx;
-                float x10 = -w1 + 2F*w1*i/nx, x11 = -w1 + 2F*w1*(i+1)/nx;
-                float[] p00 = torsoPoint(x00,y0,depth,c,true);
-                float[] p01 = torsoPoint(x01,y0,depth,c,true);
-                float[] p11 = torsoPoint(x11,y1,depth,c,true);
-                float[] p10 = torsoPoint(x10,y1,depth,c,true);
-                float u00=u+4F+(float)i/nx*8F, u01=u+4F+(float)(i+1)/nx*8F;
-                surfaceQuad(e,out,light,overlay,r,g,b,a,new float[][]{p00,p10,p11,p01},
-                    profile,depth,c,true,u00,v+y0,u01,v+y1);
-
-                float[] b00=torsoPoint(x00,y0,depth,c,false);
-                float[] b01=torsoPoint(x01,y0,depth,c,false);
-                float[] b11=torsoPoint(x11,y1,depth,c,false);
-                float[] b10=torsoPoint(x10,y1,depth,c,false);
-                surfaceQuad(e,out,light,overlay,r,g,b,a,new float[][]{b01,b11,b10,b00},
-                    profile,depth,c,false,u+12F+(float)i/nx*8F,v+y0,
-                    u+12F+(float)(i+1)/nx*8F,v+y1);
-            }
+        for (int i = 0; i < 24; i++) {
+            float y0 = i * 0.5F, y1 = y0 + 0.5F;
+            float w0 = p.halfWidth(i * 0.5F), w1 = p.halfWidth((i + 1) * 0.5F);
+            band(e, out, light, overlay, r, g, b, a,
+                    -w0, -w1, y0, y1, depth, u, v, i * 0.5F, (i + 1) * 0.5F, 8);
         }
-        // Close the left and right sides with the correct 4-pixel skin strips.
-        for (int j=0;j<ny;j++) {
-            float y0=12F*j/ny,y1=12F*(j+1)/ny;
-            float w0=profile.halfWidth(y0),w1=profile.halfWidth(y1);
-            for(int k=0;k<8;k++) {
-                float t0=k/8F,t1=(k+1)/8F;
-                for(int side : new int[]{-1,1}) {
-                    float x0=side*(side<0?w0:w0),x1=side*w1;
-                    float zf0=torsoPoint(x0,y0,depth,c,true)[2], zb0=torsoPoint(x0,y0,depth,c,false)[2];
-                    float zf1=torsoPoint(x1,y1,depth,c,true)[2], zb1=torsoPoint(x1,y1,depth,c,false)[2];
-                    float za0=zf0+(zb0-zf0)*t0, za1=zf0+(zb0-zf0)*t1;
-                    float zbA=zf1+(zb1-zf1)*t0, zbB=zf1+(zb1-zf1)*t1;
-                    float uu=side<0?u-4F:u+8F;
-                    quad(e,out,light,overlay,r,g,b,a,new float[][]{
-                        {x0,y0,za0},{x1,y1,zbA},{x1,y1,zbB},{x0,y0,za1}},
-                        uu+4F*t0,v+y0,uu+4F*t1,v+y1,side,0,0);
-                }
-            }
-        }
-        cap(e,out,light,overlay,r,g,b,a,profile.halfWidth(0),0,depth,u,v-4,true,8);
-        cap(e,out,light,overlay,r,g,b,a,profile.halfWidth(12),12,depth,u+8,v-4,false,8);
-    }
+        // Close the neck and waist ends; the old mesh left both ends open.
+        float topWidth = p.halfWidth(0F);
+        float bottomWidth = p.halfWidth(12F);
+        cap(e, out, light, overlay, r, g, b, a, topWidth, 0F, depth, u, v - 4, true, 8);
+        cap(e, out, light, overlay, r, g, b, a, bottomWidth, 12F, depth, u + 8, v - 4, false, 8);
 
-    private static float[] torsoPoint(float x,float y,float depth,FormConfig c,boolean front) {
-        float z=front?-depth:depth;
-        float chest=0F,butt=0F;
-        if(c.chestButtEnabled) {
-            float cy=2.8F+(c.chestHeight-0.5F)*3F;
-            float cx=0.95F+0.9F*c.chestSpacing;
-            float amp=(0.25F+1.6F*c.chestSize)*(0.4F+0.6F*c.chestDepth);
-            if(front) {
-                chest=gaussian(x-cx,y-cy,1.05F,1.55F)*amp
-                     +gaussian(x+cx,y-cy,1.05F,1.55F)*amp;
-            } else {
-                float by=9.0F+(c.buttHeight-0.5F)*2.5F;
-                float ba=(0.25F+1.5F*c.buttSize)*(0.4F+0.6F*c.buttDepth);
-                butt=(gaussian(x-1.35F,y-by,1.45F,1.75F)
-                     +gaussian(x+1.35F,y-by,1.45F,1.75F))*ba;
-            }
+        // Match the original mod's profiled, layered bump layout. Its UVs are
+        // projected from the torso skin surface instead of sampling tiny fixed
+        // 4x4 patches (which caused the visible texture smearing in the port).
+        if (c.chestButtEnabled && c.chestSize > 0.01F) {
+            profiledBump(e, out, light, overlay, r, g, b, a, p, true,
+                    c.chestSize, c.chestSpacing, c.chestHeight, c.chestDepth,
+                    depth, u - 4, v - 4);
         }
-        float dynamic=front?com.femaleform.physics.BodyDynamics.chest():
-                                  com.femaleform.physics.BodyDynamics.buttocks();
-        z += front?-(chest+dynamic*gaussian(x,y-2.8F,2.2F,2.4F)):
-                    (butt+dynamic*gaussian(x,y-9F,2.6F,2.5F));
-        return new float[]{x,y,z};
-    }
-
-    private static void surfaceQuad(MatrixStack.Entry e,VertexConsumer o,int light,int overlay,
-                                     float r,float g,float b,float a,float[][] p,
-                                     Profile profile,float depth,FormConfig c,boolean front,
-                                     float u0,float v0,float u1,float v1) {
-        float[][] uv={{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
-        Matrix4f model=e.getPositionMatrix();
-        Matrix3f normal=e.getNormalMatrix();
-        for(int i=0;i<4;i++) {
-            float x=p[i][0],y=p[i][1],step=0.06F;
-            float dx=(torsoPoint(x+step,y,depth,c,front)[2]-torsoPoint(x-step,y,depth,c,front)[2])/(2F*step);
-            float dy=(torsoPoint(x,y+step,depth,c,front)[2]-torsoPoint(x,y-step,depth,c,front)[2])/(2F*step);
-            float nx=front?dx:-dx,ny=front?dy:-dy,nz=front?-1F:1F;
-            float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
-            nx/=len;ny/=len;nz/=len;
-            o.vertex(model,x/16F,y/16F,p[i][2]/16F).color(r,g,b,a)
-             .texture(uv[i][0]/64F,uv[i][1]/64F).overlay(overlay).light(light)
-             .normal(normal,nx,ny,nz).next();
+        if (c.chestButtEnabled && c.buttSize > 0.01F) {
+            profiledBump(e, out, light, overlay, r, g, b, a, p, false,
+                    c.buttSize, 0F, c.buttHeight, c.buttDepth,
+                    depth, u - 4, v - 4);
         }
-    }
-
-    private static float gaussian(float x,float y,float sx,float sy) {
-        return (float)Math.exp(-0.5F*((x*x)/(sx*sx)+(y*y)/(sy*sy)));
     }
 
     private static void leg(MatrixStack.Entry e, VertexConsumer out, int light, int overlay,
                             float r, float g, float b, float a, FormConfig c, boolean left,
                             float depth, int u, int v) {
-        // Rounded, continuous thigh cross-section. UVs travel around the vanilla
-        // 16-pixel leg perimeter, so the skin remains aligned instead of becoming
-        // square horizontal texture bands.
-        final int around=16, steps=24;
-        Profile profile=Profile.of(0F,c.hips,0.5F);
-        for(int j=0;j<steps;j++) {
-            float y0=12F*j/steps,y1=12F*(j+1)/steps;
-            float extra0=profile.thighExtra(y0),extra1=profile.thighExtra(y1);
-            float bounce=com.femaleform.physics.BodyDynamics.thigh();
-            for(int i=0;i<around;i++) {
-                float a0=(float)(2*Math.PI*i/around),a1=(float)(2*Math.PI*(i+1)/around);
-                float[] p0=legPoint(a0,y0,depth,extra0,bounce,left);
-                float[] p1=legPoint(a1,y0,depth,extra0,bounce,left);
-                float[] p2=legPoint(a1,y1,depth,extra1,bounce,left);
-                float[] p3=legPoint(a0,y1,depth,extra1,bounce,left);
-                float tex0=legPerimeter(a0),tex1=legPerimeter(a1);
-                if(tex1<tex0) tex1=16F;
-                float baseU=u-4F;
-                quad(e,out,light,overlay,r,g,b,a,new float[][]{p0,p1,p2,p3},
-                    baseU+tex0,v+y0,baseU+tex1,v+y1,
-                    (float)Math.sin((a0+a1)*0.5F),0F,(float)Math.cos((a0+a1)*0.5F));
-            }
+        Profile p = Profile.of(0F, c.hips, 0.5F);
+        for (int i = 0; i < 24; i++) {
+            float y0 = i * 0.5F, y1 = y0 + 0.5F;
+            float extra0 = p.thighExtra(y0), extra1 = p.thighExtra(y1);
+            // Keep the inner edge of each leg on its vanilla position. Expand
+            // only toward the outside, otherwise the two thighs drift together
+            // and overlap when the hips slider is increased.
+            float left0 = left ? -2F : -2F - extra0;
+            float left1 = left ? -2F : -2F - extra1;
+            float right0 = left ? 2F + extra0 : 2F;
+            float right1 = left ? 2F + extra1 : 2F;
+            legBand(e, out, light, overlay, r, g, b, a,
+                    left0, left1, right0, right1, y0, y1, depth,
+                    u, v, i * 0.5F, (i + 1) * 0.5F);
         }
+        // Match the asymmetric top silhouette; the bottom returns to vanilla width.
+        float topExtra = p.thighExtra(0F);
+        legCap(e, out, light, overlay, r, g, b, a,
+                left ? -2F : -2F - topExtra, left ? 2F + topExtra : 2F,
+                0F, depth, u, v - 4, true);
+        legCap(e, out, light, overlay, r, g, b, a,
+                -2F, 2F, 12F, depth, u + 4, v - 4, false);
     }
 
-    private static float[] legPoint(float angle,float y,float depth,float extra,float bounce,boolean left) {
-        float width=2F+extra;
-        float x=(float)Math.sin(angle)*width;
-        if(left) x=-x;
-        float z=(float)Math.cos(angle)*depth;
-        float thighWeight=1F-smooth01(y/7F);
-        z += bounce*thighWeight*(float)Math.cos(angle);
-        return new float[]{x,y,z};
+    private static void legBand(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
+                                 float r, float g, float b, float a,
+                                 float left0, float left1, float right0, float right1,
+                                 float y0, float y1, float d, int u, int v,
+                                 float texY0, float texY1) {
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,-d},{left1,y1,-d},{right1,y1,-d},{right0,y0,-d}},
+                u,v+texY0,u+4,v+texY1,0,0,-1);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,d},{right1,y1,d},{left1,y1,d},{left0,y0,d}},
+                u+8,v+texY0,u+12,v+texY1,0,0,1);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{left0,y0,d},{left1,y1,d},{left1,y1,-d},{left0,y0,-d}},
+                u-4,v+texY0,u,v+texY1,-1,0,0);
+        quad(e,o,l,ov,r,g,b,a,new float[][]{{right0,y0,-d},{right1,y1,-d},{right1,y1,d},{right0,y0,d}},
+                u+4,v+texY0,u+8,v+texY1,1,0,0);
     }
 
-    private static float legPerimeter(float angle) {
-        // Front (-Z) occupies atlas U=4..8; side/back strips follow vanilla's
-        // 0..16 perimeter order.
-        float a=(float)Math.atan2(Math.sin(angle),-Math.cos(angle));
-        if(a<0)a+=(float)(2*Math.PI);
-        return 4F+a*(16F/(float)(2*Math.PI));
-    }
-
-    private static float smooth01(float x) {
-        x=Math.max(0F,Math.min(1F,x));
-        return x*x*(3F-2F*x);
+    private static void legCap(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
+                               float r, float g, float b, float a,
+                               float left, float right, float y, float d,
+                               int u, int v, boolean top) {
+        float[][] p = top
+                ? new float[][]{{left,y,-d},{left,y,d},{right,y,d},{right,y,-d}}
+                : new float[][]{{left,y,-d},{right,y,-d},{right,y,d},{left,y,d}};
+        quad(e,o,l,ov,r,g,b,a,p,u,v,u+4,v+4,0F,top?-1F:1F,0F);
     }
 
     private static void cap(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
@@ -211,6 +142,93 @@ public final class ShapeRenderer {
                 u+faceWidth,v+texY0,u+faceWidth+4,v+texY1,1,0,0);
     }
 
+    private static void profiledBump(MatrixStack.Entry e, VertexConsumer o, int l, int ov,
+                                     float r, float g, float b, float a, Profile profile,
+                                     boolean front, float size, float spacing, float height,
+                                     float depthSetting, float torsoDepth, int u0, int v0) {
+        size = clamp01(size);
+        float span = front ? 3.0F + size : 2.8F + 1.2F * size;
+        float inner = front ? 0.1F + 0.8F * clamp01(spacing) : 0.12F;
+        float top = (front ? 1.25F : 7.6F) + 2F * (clamp01(height) - 0.5F);
+        float h = front ? 2.5F + 2F * size : 3F + 1.6F * size;
+        if (!front && top + h > 12F) top = 12F - h;
+        float bottom = top + h;
+        float limit = profile == null ? 4F : profile.halfWidth((top + bottom) * 0.5F);
+        if (inner + span > limit) inner = Math.max(0F, limit - span);
+        float outer = Math.min(inner + span, limit);
+        float bumpDepth = 0.5F * (0.5F + 2.5F * size + clamp01(depthSetting));
+        int layers = Math.max(1, Math.min(6, Math.round(bumpDepth / 0.5F)));
+        float insetX = (front ? 0.22F : 0.18F) * (outer - inner);
+        float insetTop = (front ? 0.30F : 0.25F) * h;
+        float insetBottom = (front ? 0.12F : 0.12F) * h;
+        float zSign = front ? -1F : 1F;
+        float baseZ = zSign * torsoDepth;
+
+        for (int side : new int[]{-1, 1}) {
+            for (int i = 0; i < layers; i++) {
+                float t0 = layers == 1 ? 0F : (float)i / layers;
+                float t1 = (float)(i + 1) / layers;
+                float in0 = inner + insetX * t0, out0 = outer - insetX * t0;
+                float in1 = inner + insetX * t1, out1 = outer - insetX * t1;
+                float top0 = top + insetTop * t0, top1 = top + insetTop * t1;
+                float bot0 = bottom - insetBottom * t0, bot1 = bottom - insetBottom * t1;
+                float z0 = baseZ + zSign * bumpDepth * t0;
+                float z1 = baseZ + zSign * bumpDepth * t1;
+
+                float xIn0 = side * in0, xOut0 = side * out0;
+                float xIn1 = side * in1, xOut1 = side * out1;
+                float[][] frontFace = {
+                    {xIn1, top1, z1}, {xOut1, top1, z1},
+                    {xOut1, bot1, z1}, {xIn1, bot1, z1}
+                };
+                projectedQuad(e,o,l,ov,r,g,b,a,frontFace,profile,front,u0,v0,0F,0F,zSign);
+
+                // Stepped top and bottom bevels between consecutive layers.
+                float[][] topFace = {
+                    {xIn0,top0,z0},{xOut0,top0,z0},
+                    {xOut1,top1,z1},{xIn1,top1,z1}
+                };
+                projectedQuad(e,o,l,ov,r,g,b,a,topFace,profile,front,u0,v0,0F,-1F,0F);
+                float[][] bottomFace = {
+                    {xIn0,bot0,z0},{xIn1,bot1,z1},
+                    {xOut1,bot1,z1},{xOut0,bot0,z0}
+                };
+                projectedQuad(e,o,l,ov,r,g,b,a,bottomFace,profile,front,u0,v0,0F,1F,0F);
+
+                float[][] innerFace = {
+                    {xIn0,top0,z0},{xIn1,top1,z1},
+                    {xIn1,bot1,z1},{xIn0,bot0,z0}
+                };
+                projectedQuad(e,o,l,ov,r,g,b,a,innerFace,profile,front,u0,v0,-(float)side,0F,0F);
+                float[][] outerFace = {
+                    {xOut0,top0,z0},{xOut0,bot0,z0},
+                    {xOut1,bot1,z1},{xOut1,top1,z1}
+                };
+                projectedQuad(e,o,l,ov,r,g,b,a,outerFace,profile,front,u0,v0,(float)side,0F,0F);
+            }
+        }
+    }
+
+    private static void projectedQuad(MatrixStack.Entry e, VertexConsumer o, int light, int overlay,
+                                      float r, float g, float b, float a, float[][] p,
+                                      Profile profile, boolean front, int u0, int v0,
+                                      float nx, float ny, float nz) {
+        Matrix4f model = e.getPositionMatrix();
+        Matrix3f normal = e.getNormalMatrix();
+        for (int i = 0; i < 4; i++) {
+            float y = Math.max(0.3F, Math.min(11.7F, p[i][1]));
+            float half = profile == null ? 4F : profile.halfWidth(y);
+            half = Math.max(0.5F, half);
+            float across = (p[i][0] + half) / (2F * half) * 8F;
+            across = Math.max(0.3F, Math.min(7.7F, across));
+            float texU = front ? u0 + 4F + across : u0 + 24F - across;
+            float texV = v0 + 4F + y;
+            o.vertex(model,p[i][0]/16F,p[i][1]/16F,p[i][2]/16F)
+             .color(r,g,b,a).texture(texU/64F,texV/64F)
+             .overlay(overlay).light(light).normal(normal,nx,ny,nz).next();
+        }
+    }
+
     private static float clamp01(float value) {
         return Float.isNaN(value) || Float.isInfinite(value) ? 0F : Math.max(0F,Math.min(1F,value));
     }
@@ -220,8 +238,8 @@ public final class ShapeRenderer {
                              float u0, float v0, float u1, float v1,
                              float nx, float ny, float nz) {
         float[][] uv = {{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
-        Matrix4f model = e.getPositionMatrix();
-        Matrix3f normal = e.getNormalMatrix();
+        Matrix4f model = e.getModel();
+        Matrix3f normal = e.getNormal();
         for (int i = 0; i < 4; i++) {
             o.vertex(model, p[i][0]/16F, p[i][1]/16F, p[i][2]/16F)
              .color(r,g,b,a).texture(uv[i][0]/64F,uv[i][1]/64F)
