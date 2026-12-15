@@ -2,6 +2,7 @@ package com.wildfire.main;
 
 import com.wildfire.main.config.PlayerGenderConfig;
 import com.wildfire.main.gui.GenderCustomizationScreen;
+import com.wildfire.main.physics.BreastPhysicsSimulator;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -25,8 +26,9 @@ public final class WildfireGenderClient implements ClientModInitializer {
                 playerConfig.applyToSettings();
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> playerConfig = null);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { playerConfig = null; BreastPhysicsSimulator.clear(); });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.world != null) BreastPhysicsSimulator.tick(client.world);
             while (openMenu.wasPressed()) {
                 if (client.player != null) {
                     if (playerConfig == null) {

@@ -26,6 +26,6 @@ public abstract class PlayerEntityRendererMixin {
         @SuppressWarnings("unchecked")
         PlayerEntityModel<AbstractClientPlayerEntity> model =
             (PlayerEntityModel<AbstractClientPlayerEntity>) renderer.getModel();
-        GenderBreastRenderer.render(player, model, matrices, consumers, light);
+        GenderBreastRenderer.render(player, model, matrices, consumers, light, tickDelta);
     }
 }

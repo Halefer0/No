@@ -1,6 +1,7 @@
 package com.wildfire.main.render;
 
 import com.wildfire.main.config.PlayerGenderConfig;
+import com.wildfire.main.physics.BreastPhysicsSimulator;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -21,7 +22,7 @@ public final class GenderBreastRenderer {
 
     public static void render(AbstractClientPlayerEntity player,
                               PlayerEntityModel<AbstractClientPlayerEntity> model,
-                              MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                              MatrixStack matrices, VertexConsumerProvider consumers, int light, float tickDelta) {
         if (player.isInvisible()) return;
         PlayerGenderConfig config = PlayerGenderConfig.load(player.getUuid());
         if (config.gender != 0 || config.bustSize < 0.02f) return;
@@ -40,24 +41,27 @@ public final class GenderBreastRenderer {
 
         matrices.push();
         model.body.rotate(matrices);
-        renderSide(base, matrices, light, true, false, config, zOffset, rotation, outward, scale);
-        renderSide(base, matrices, light, false, false, config, zOffset, rotation, outward, scale);
+        renderSide(player, base, matrices, light, tickDelta, true, false, config, zOffset, rotation, outward, scale);
+        renderSide(player, base, matrices, light, tickDelta, false, false, config, zOffset, rotation, outward, scale);
         if (model.jacket.visible) {
             matrices.push();
             matrices.translate(0, 0, -0.015f);
             matrices.scale(1.05f, 1.05f, 1.05f);
-            renderSide(base, matrices, light, true, true, config, zOffset, rotation, outward, scale);
-            renderSide(base, matrices, light, false, true, config, zOffset, rotation, outward, scale);
+            renderSide(player, base, matrices, light, tickDelta, true, true, config, zOffset, rotation, outward, scale);
+            renderSide(player, base, matrices, light, tickDelta, false, true, config, zOffset, rotation, outward, scale);
             matrices.pop();
         }
         matrices.pop();
     }
 
-    private static void renderSide(VertexConsumer consumer, MatrixStack matrices, int light,
+    private static void renderSide(AbstractClientPlayerEntity player, VertexConsumer consumer, MatrixStack matrices, int light, float tickDelta,
                                    boolean left, boolean overlay, PlayerGenderConfig config, float zOffset,
                                    float rotation, float outward, float scale) {
         matrices.push();
         float sign = left ? -1.0f : 1.0f;
+        BreastPhysicsSimulator.Pose physics = BreastPhysicsSimulator.get(player.getUuid(), left, tickDelta);
+        matrices.translate(physics.x / 16.0f, physics.y / 16.0f, 0);
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(physics.rotation));
         matrices.translate(sign * config.offsetX * 0.0625, 0.05625 - config.offsetY * 0.0625,
             zOffset - 0.125 - config.offsetZ * 0.0425);
         if (!config.uniboob) matrices.translate(sign * 0.125, 0, 0);
