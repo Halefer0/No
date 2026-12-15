@@ -20,7 +20,7 @@ public final class GenderBreastRenderer {
                               PlayerEntityModel<AbstractClientPlayerEntity> model,
                               MatrixStack matrices, VertexConsumerProvider consumers, int light, float tickDelta) {
         if (player.isInvisible()) return;
-        PlayerGenderConfig config = PlayerGenderConfig.load(player.getUuid());
+        PlayerGenderConfig config = PlayerGenderConfig.getForRender(player.getUuid());
         if (config.gender != 0) return;
         boolean chestplateOccupied = !player.getEquippedStack(EquipmentSlot.CHEST).isEmpty();
         if (chestplateOccupied && !config.showInArmor) return;

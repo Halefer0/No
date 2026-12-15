@@ -26,7 +26,7 @@ public final class BreastPhysicsSimulator {
         for (AbstractClientPlayerEntity player : world.getPlayers()) {
             UUID id = player.getUuid();
             active.add(id);
-            PlayerGenderConfig config = PlayerGenderConfig.load(id);
+            PlayerGenderConfig config = PlayerGenderConfig.getForRender(id);
             Pair pair = STATES.computeIfAbsent(id, ignored -> new Pair(id.hashCode()));
             if (config.breastPhysics && config.gender == 0 && config.bustSize > 0.02f) {
                 pair.left.tick(player, config, -1);

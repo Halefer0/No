@@ -71,6 +71,7 @@ public final class GenderCustomizationScreen extends Screen {
     public void onClose() {
         config.save();
         config.applyToSettings();
+        com.wildfire.main.network.PlayerGenderClientNetworking.send(config);
         if (client != null) client.setScreen(parent);
     }
 

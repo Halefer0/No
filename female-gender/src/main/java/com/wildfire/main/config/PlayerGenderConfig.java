@@ -27,6 +27,31 @@ public final class PlayerGenderConfig {
 
     public PlayerGenderConfig(UUID playerId) { this.playerId = playerId; }
 
+    public static PlayerGenderConfig getForRender(UUID playerId) {
+        PlayerGenderConfig cached = CACHE.get(playerId);
+        return cached != null ? cached : new PlayerGenderConfig(playerId);
+    }
+
+    public static void applyNetworkSnapshot(com.wildfire.main.network.PlayerGenderSnapshot snapshot) {
+        PlayerGenderConfig config = CACHE.computeIfAbsent(snapshot.playerId, PlayerGenderConfig::new);
+        config.gender = snapshot.gender;
+        config.bustSize = snapshot.bustSize;
+        config.offsetX = snapshot.offsetX;
+        config.offsetY = snapshot.offsetY;
+        config.offsetZ = snapshot.offsetZ;
+        config.cleavage = snapshot.cleavage;
+        config.voicePitch = snapshot.voicePitch;
+        config.bounceMultiplier = snapshot.bounceMultiplier;
+        config.floppyMultiplier = snapshot.floppyMultiplier;
+        config.breastPhysics = snapshot.breastPhysics;
+        config.showInArmor = snapshot.showInArmor;
+        config.uniboob = snapshot.uniboob;
+        config.hurtSounds = snapshot.hurtSounds;
+        config.validate();
+    }
+
+    public static void clearCache() { CACHE.clear(); }
+
     public static PlayerGenderConfig load(UUID playerId) {
         PlayerGenderConfig cached = CACHE.get(playerId);
         if (cached != null) return cached;

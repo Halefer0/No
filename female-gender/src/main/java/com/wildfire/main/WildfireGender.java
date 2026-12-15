@@ -10,6 +10,7 @@ public final class WildfireGender implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        com.wildfire.main.network.PlayerGenderServerNetworking.register();
         LOGGER.info("Female Gender Mod 5.0.0 compatibility port bootstrap (Minecraft 1.17.1).");
     }
 }
