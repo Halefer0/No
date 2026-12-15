@@ -140,11 +140,13 @@ public final class GenderCustomizationScreen extends Screen {
         renderBackground(matrices);
         int center = width / 2;
         Identifier body = config.gender == 2 ? BG_OTHER : BG_FEMALE;
-        drawTexture(matrices, body, center - 136, height / 2 - 69, 0, 0, 272, 130, 512, 512);
+        client.getTextureManager().bindTexture(body);
+        drawTexture(matrices, center - 136, height / 2 - 69, 0, 0, 272, 130, 512, 512);
         Identifier tab = currentTab == Tab.CUSTOMIZATION ? TAB_CUSTOM :
                 currentTab == Tab.PHYSICS ? TAB_PHYSICS : TAB_MISC;
         int tabHeight = currentTab == Tab.CUSTOMIZATION ? 80 : currentTab == Tab.PHYSICS ? 104 : 128;
-        drawTexture(matrices, tab, center - 42, height / 2 - 43, 0, 0, 178, tabHeight, 512, 512);
+        client.getTextureManager().bindTexture(tab);
+        drawTexture(matrices, center - 42, height / 2 - 43, 0, 0, 178, tabHeight, 512, 512);
         drawCenteredText(matrices, textRenderer, title, center, height / 2 - 82, 0xFFFFFF);
         super.render(matrices, mouseX, mouseY, delta);
     }
