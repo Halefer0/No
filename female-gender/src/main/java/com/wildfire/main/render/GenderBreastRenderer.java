@@ -43,13 +43,13 @@ public final class GenderBreastRenderer {
         matrices.push();
         model.body.rotate(matrices);
         renderSide(player, base, matrices, light, tickDelta, true, false, config, chestplateOccupied, bounceEnabled, zOffset, breastSize, outward);
-        renderSide(player, base, matrices, light, tickDelta, false, false, config, chestplateOccupied, zOffset, breastSize, outward);
+        renderSide(player, base, matrices, light, tickDelta, false, false, config, chestplateOccupied, bounceEnabled, zOffset, breastSize, outward);
         if (model.jacket.visible) {
             matrices.push();
             matrices.translate(0, 0, -0.015f);
             matrices.scale(1.05f, 1.05f, 1.05f);
-            renderSide(player, base, matrices, light, tickDelta, true, true, config, chestplateOccupied, zOffset, breastSize, outward);
-            renderSide(player, base, matrices, light, tickDelta, false, true, config, chestplateOccupied, zOffset, breastSize, outward);
+            renderSide(player, base, matrices, light, tickDelta, true, true, config, chestplateOccupied, bounceEnabled, zOffset, breastSize, outward);
+            renderSide(player, base, matrices, light, tickDelta, false, true, config, chestplateOccupied, bounceEnabled, zOffset, breastSize, outward);
             matrices.pop();
         }
         matrices.pop();
