@@ -1,24 +1,23 @@
 # Female Gender Mod 5.0.0 + Over The Limits 1.1.8 — Fabric 1.17.1
 
-Separate port workspace for the exact supplied JARs. The previous 2.8.1 conversion is not used as the implementation base.
+A separate compatibility port for the exact supplied 5.0.0-Beta.3 and 1.1.8 JARs. It does not reuse the previous 2.8.1 conversion.
 
-## Implemented in this port
-- Fabric 1.17.1 / Java 16 multi-module build.
-- Per-player settings file and native customization screen.
-- Female torso mesh with five skin-mapped faces per side and the original 5.0 default UV coordinates.
-- Base skin and jacket-overlay UV handling.
-- Vanilla armor coverage and physics-resistance data loaded from the original armor JSON resources.
-- Movement/jump/body-turn spring-damper motion with bust-size smoothing and configurable bounce/floppiness.
-- Over The Limits limit configuration, enable toggle, UUID local-override read/write bridge, and the original optional past-limit mesh scaling behavior.
-- Server-to-client synchronization of player appearance settings, including remote players.
-- Original Female Gender hurt-voice clips, gender-aware playback, and configurable voice pitch.
+## Implemented
+- Fabric 1.17.1 / Java 16 multi-module build producing two separate mods.
+- Per-player configuration, a customization screen, gender selection, bust/offset/cleavage/voice sliders, and physics/armor/uniboob/hurt-sound toggles.
+- Skin-mapped five-face breast mesh with base-skin and jacket-overlay UVs.
+- Movement, jump and body-turn spring-damper physics with size smoothing and bounce/floppiness controls.
+- Vanilla armor coverage and physics-resistance data, including hide/cover behavior.
+- Original hurt-voice audio clips, gender-aware playback, and configurable voice pitch.
+- Server-to-client synchronization of player appearance settings for multiplayer.
+- Over The Limits extended ranges, enable config, local UUID override persistence, and optional past-limit mesh scaling.
 
-## Still pending
-- Vehicle-specific and arm-swing physics impulses from 5.0.
-- Remaining armor tightness/texture integrations and exact hiding behavior.
-- UV editor, complete preset UI, networking/config synchronization and remote-player config transfer.
-- Voice/sound behavior and remaining 5.0 customization options.
-- Full in-game visual testing on Minecraft 1.17.1.
-- Over The Limits relay/server synchronization features.
+## Still incomplete
+- The full UV editor and custom per-player UV layouts.
+- Vehicle-specific and arm-swing physics impulses, plus the remaining original physics edge cases.
+- Armor tightness/texture overrides, armor-stand rendering, and custom-armor API integration.
+- Complete original preset/editor screens and ModMenu integration.
+- Over The Limits relay/authentication/server-storage features.
+- Visual testing inside a running Minecraft 1.17.1 client; CI currently verifies compilation, metadata, refmap, and required classes/resources.
 
-The project builds as two separate JARs, but this is still an incomplete compatibility port and not a final release.
+The two CI artifacts are development compatibility builds, not an officially supported upstream release.
