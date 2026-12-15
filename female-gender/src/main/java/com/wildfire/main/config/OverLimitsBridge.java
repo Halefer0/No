@@ -10,6 +10,8 @@ import java.util.UUID;
 public final class OverLimitsBridge {
     private static final String MANAGER = "gay.ehuh.wildfireoverlimits.config.ModConfigManager";
     private static final String STORE = "gay.ehuh.wildfireoverlimits.overrides.LocalOverrideStore";
+    private static volatile Boolean enabledCache;
+    private static volatile Boolean scalePastLimitCache;
     private OverLimitsBridge() {}
 
     public static void loadOverrides(PlayerGenderConfig config) {
@@ -55,26 +57,36 @@ public final class OverLimitsBridge {
 
     public static float getScaleFactor(float breastSize) {
         if (!isEnabled()) return 1.0f;
-        try {
-            Class<?> surgery = Class.forName("gay.ehuh.wildfireoverlimits.config.SurgeryConfig");
-            Object config = surgery.getMethod("getInstance").invoke(null);
-            boolean enabled = Boolean.TRUE.equals(surgery.getMethod("isScalePastLimit").invoke(config));
-            return enabled ? Math.max(1.0f, breastSize * 1.1111112f) : 1.0f;
-        } catch (Exception error) {
-            return 1.0f;
+        Boolean enabled = scalePastLimitCache;
+        if (enabled == null) {
+            try {
+                Class<?> surgery = Class.forName("gay.ehuh.wildfireoverlimits.config.SurgeryConfig");
+                Object config = surgery.getMethod("getInstance").invoke(null);
+                enabled = Boolean.TRUE.equals(surgery.getMethod("isScalePastLimit").invoke(config));
+            } catch (Exception error) {
+                enabled = false;
+            }
+            scalePastLimitCache = enabled;
         }
+        return enabled ? Math.max(1.0f, breastSize * 1.1111112f) : 1.0f;
     }
 
     private static boolean isEnabled() {
-        if (!FabricLoader.getInstance().isModLoaded("wildfireoverlimits")) return false;
-        try {
-            Class<?> manager = Class.forName(MANAGER);
-            Object config = manager.getMethod("getConfig").invoke(null);
-            Method enabled = config.getClass().getMethod("isEnabled");
-            return Boolean.TRUE.equals(enabled.invoke(config));
-        } catch (Exception error) {
-            return false;
+        Boolean cached = enabledCache;
+        if (cached != null) return cached;
+        boolean result = false;
+        if (FabricLoader.getInstance().isModLoaded("wildfireoverlimits")) {
+            try {
+                Class<?> manager = Class.forName(MANAGER);
+                Object config = manager.getMethod("getConfig").invoke(null);
+                Method enabled = config.getClass().getMethod("isEnabled");
+                result = Boolean.TRUE.equals(enabled.invoke(config));
+            } catch (Exception ignored) {
+                result = false;
+            }
         }
+        enabledCache = result;
+        return result;
     }
 
     private static float value(Map<?, ?> values, String key, float fallback) {

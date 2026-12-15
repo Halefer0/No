@@ -7,6 +7,7 @@ Separate port workspace for the exact supplied JARs. The previous 2.8.1 conversi
 - Per-player settings file and native customization screen.
 - Female torso mesh with five skin-mapped faces per side and the original 5.0 default UV coordinates.
 - Base skin and jacket-overlay UV handling.
+- Vanilla armor coverage and physics-resistance data loaded from the original armor JSON resources.
 - Movement/jump/body-turn spring-damper motion with bust-size smoothing and configurable bounce/floppiness.
 - Over The Limits limit configuration, enable toggle, UUID local-override read/write bridge, and the original optional past-limit mesh scaling behavior.
 - Server-to-client synchronization of player appearance settings, including remote players.
