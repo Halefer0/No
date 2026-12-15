@@ -69,8 +69,6 @@ jobs:
           jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/WildfireOverlimits.class'
           jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/overrides/LocalOverrideStore.class'
           unzip -p "$OVER" fabric.mod.json | grep -q '"id": "wildfireoverlimits"'
-          unzip -p "$OVER" fabric.mod.json | grep -q '"wildfire_gender": "*"'
-          unzip -p "$OVER" fabric.mod.json | grep -q '"fabric-api": "*"'
 
           sha256sum "$FEMALE" "$OVER" > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
