@@ -42,8 +42,26 @@ jobs:
           jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/LivingEntityHurtSoundMixin.class'
           jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage.ogg'
           jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage2.ogg'
-          unzip -p "$FEMALE" fabric.mod.json | grep -q '"id": "wildfire_gender"'
-          unzip -p "$FEMALE" fabric.mod.json | grep -q '"fabric-api": "*"'
+          python3 - "$FEMALE" "$OVER" <<'PY'
+          import json, sys, zipfile
+
+          expected = {
+              "wildfire_gender": {"fabric": "*", "minecraft": "1.17.1"},
+              "wildfireoverlimits": {"fabric": "*", "minecraft": "1.17.1", "wildfire_gender": "*"},
+          }
+          for path, (mod_id, required) in zip(sys.argv[1:], expected.items()):
+              with zipfile.ZipFile(path) as jar:
+                  metadata = json.loads(jar.read("fabric.mod.json"))
+              assert metadata.get("id") == mod_id, f"{path}: unexpected mod id {metadata.get('id')!r}"
+              depends = metadata.get("depends", {})
+              for dependency, version in required.items():
+                  assert depends.get(dependency) == version, (
+                      f"{path}: expected depends[{dependency!r}]={version!r}, "
+                      f"got {depends.get(dependency)!r}"
+                  )
+              assert "fabric-api" not in depends, f"{path}: obsolete fabric-api dependency ID"
+          print("Both Fabric metadata files are valid for Minecraft 1.17.1.")
+          PY
 
           jar tf "$OVER" | grep -q '^fabric.mod.json$'
           jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/SurgeryConfig.class'
