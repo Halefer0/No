@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "gay.ehuh.wildfireoverlimits.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ConfigurationLimitMixin",
+    "GenderLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
