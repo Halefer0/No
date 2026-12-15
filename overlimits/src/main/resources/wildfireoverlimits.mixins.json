@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "ConfigurationLimitMixin",
-    "GenderLayerMixin",
-    "LocalSaveMixin"
+    "GenderLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
