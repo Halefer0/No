@@ -58,17 +58,21 @@ public final class GenderBreastRenderer {
         float sign = left ? -1.0f : 1.0f;
         BreastPhysicsSimulator.Pose physics = BreastPhysicsSimulator.get(
             player.getUuid(), left, tickDelta, config.uniboob, config.bustSize);
-        matrices.translate(physics.x / 32.0f, physics.y / 32.0f, 0);
+        if (config.breastPhysics) matrices.translate(physics.x / 32.0f, physics.y / 32.0f, 0);
         float offsetX = Math.round(config.offsetX * 10.0f) / 10.0f;
         float offsetY = -Math.round(config.offsetY * 10.0f) / 10.0f;
         float offsetZ = -Math.round(config.offsetZ * 10.0f) / 10.0f;
         matrices.translate(sign * offsetX * 0.0625f, 0.05625f + offsetY * 0.0625f,
             zOffset - 0.125f + offsetZ * 0.0425f);
-        if (!config.uniboob) matrices.translate(sign * -0.125f, 0, 0);
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(physics.rotation));
         if (!config.uniboob) matrices.translate(sign * 0.125f, 0, 0);
+        if (config.breastPhysics) matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(physics.rotation));
+        if (!config.uniboob) matrices.translate(-sign * 0.125f, 0, 0);
 
-        float rotation = breastSize - physics.y / 12.0f;
+        float rotation = breastSize;
+        if (config.breastPhysics) {
+            matrices.translate(0, -0.035f * breastSize, 0);
+            rotation -= physics.y / 12.0f;
+        }
         rotation = Math.min(rotation, breastSize + 0.2f);
         rotation = Math.min(rotation, 1.0f);
         if (chestplateOccupied) matrices.translate(0, 0, 0.01f);

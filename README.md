@@ -9,6 +9,7 @@ Separate port workspace for the exact supplied JARs. The previous 2.8.1 conversi
 - Base skin and jacket-overlay UV handling.
 - Movement/jump/body-turn spring-damper motion with bust-size smoothing and configurable bounce/floppiness.
 - Over The Limits limit configuration, enable toggle, and UUID local-override read/write bridge.
+- Server-to-client synchronization of player appearance settings, including remote players.
 
 ## Still pending
 - Vehicle-specific and arm-swing physics impulses from 5.0.

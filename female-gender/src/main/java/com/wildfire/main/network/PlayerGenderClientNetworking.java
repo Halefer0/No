@@ -3,8 +3,6 @@ package com.wildfire.main.network;
 import com.wildfire.main.config.PlayerGenderConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.util.Identifier;
 
 /** Client receiver and sender for the player appearance sync channel. */
 public final class PlayerGenderClientNetworking {

@@ -37,6 +37,7 @@ public final class WildfireGenderClient implements ClientModInitializer {
                     if (playerConfig == null) {
                         playerConfig = PlayerGenderConfig.load(client.player.getUuid());
                         playerConfig.applyToSettings();
+                        PlayerGenderClientNetworking.send(playerConfig);
                     }
                     client.setScreen(new GenderCustomizationScreen(client.currentScreen, playerConfig));
                 }

@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentMap;
 public final class PlayerGenderConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final ConcurrentMap<UUID, PlayerGenderConfig> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<UUID, PlayerGenderConfig> RENDER_DEFAULTS = new ConcurrentHashMap<>();
     private static final Path DIRECTORY = FabricLoader.getInstance().getConfigDir().resolve("FemaleGenderMod");
     private final UUID playerId;
 
@@ -29,7 +30,7 @@ public final class PlayerGenderConfig {
 
     public static PlayerGenderConfig getForRender(UUID playerId) {
         PlayerGenderConfig cached = CACHE.get(playerId);
-        return cached != null ? cached : new PlayerGenderConfig(playerId);
+        return cached != null ? cached : RENDER_DEFAULTS.computeIfAbsent(playerId, PlayerGenderConfig::new);
     }
 
     public static void applyNetworkSnapshot(com.wildfire.main.network.PlayerGenderSnapshot snapshot) {
@@ -48,9 +49,10 @@ public final class PlayerGenderConfig {
         config.uniboob = snapshot.uniboob;
         config.hurtSounds = snapshot.hurtSounds;
         config.validate();
+        RENDER_DEFAULTS.remove(snapshot.playerId);
     }
 
-    public static void clearCache() { CACHE.clear(); }
+    public static void clearCache() { CACHE.clear(); RENDER_DEFAULTS.clear(); }
 
     public static PlayerGenderConfig load(UUID playerId) {
         PlayerGenderConfig cached = CACHE.get(playerId);
@@ -61,6 +63,7 @@ public final class PlayerGenderConfig {
             OverLimitsBridge.loadOverrides(config);
             config.validate();
             CACHE.put(playerId, config);
+            RENDER_DEFAULTS.remove(playerId);
             config.save();
             return config;
         }
@@ -85,6 +88,7 @@ public final class PlayerGenderConfig {
         OverLimitsBridge.loadOverrides(config);
         config.validate();
         CACHE.put(playerId, config);
+        RENDER_DEFAULTS.remove(playerId);
         return config;
     }
 
