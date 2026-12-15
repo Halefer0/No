@@ -1,0 +1,17 @@
+{
+  "key.wildfire_gender.open_menu": "Open Customization Settings",
+  "category.wildfire_gender": "Female Gender Mod",
+  "wildfire_gender.menu.title": "Female Gender Mod",
+  "wildfire_gender.bust_size": "Bust size",
+  "wildfire_gender.offset_x": "Offset X",
+  "wildfire_gender.offset_y": "Offset Y",
+  "wildfire_gender.offset_z": "Offset Z",
+  "wildfire_gender.cleavage": "Cleavage",
+  "wildfire_gender.bounce": "Bounce",
+  "wildfire_gender.floppiness": "Floppiness",
+  "wildfire_gender.voice_pitch": "Voice pitch",
+  "wildfire_gender.gender": "Gender",
+  "wildfire_gender.physics": "Breast physics",
+  "wildfire_gender.show_in_armor": "Show in armor",
+  "wildfire_gender.save": "Save and close"
+}
