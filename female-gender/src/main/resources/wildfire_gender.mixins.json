@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.wildfire.mixin",
   "compatibilityLevel": "JAVA_16",
-  "client": ["PlayerEntityRendererMixin", "LivingEntityHurtSoundMixin"],
+  "client": ["PlayerEntityRendererMixin", "LivingEntityHurtSoundMixin", "ArmorFeatureRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

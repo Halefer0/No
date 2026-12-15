@@ -10,6 +10,8 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.util.math.Vec3f;
@@ -27,6 +29,7 @@ public final class GenderBreastRenderer {
         GenderArmorConfig armor = GenderArmorConfig.resolve(player.getEquippedStack(EquipmentSlot.CHEST));
         boolean chestplateOccupied = armor.coversBreasts();
         if (armor.hideBreasts() || (chestplateOccupied && !config.showInArmor)) return;
+        if (chestplateOccupied) return; // The armor feature renderer draws the matching armor-textured mesh.
         boolean bounceEnabled = config.breastPhysics && (!chestplateOccupied || armor.resistance() < 1.0f);
 
         BreastPhysicsSimulator.Pose leftPose = BreastPhysicsSimulator.get(
@@ -52,6 +55,36 @@ public final class GenderBreastRenderer {
             renderSide(player, base, matrices, light, tickDelta, false, true, config, chestplateOccupied, bounceEnabled, zOffset, breastSize, outward);
             matrices.pop();
         }
+        matrices.pop();
+    }
+ 
+    /** Draws the breast mesh with the equipped chest armor's actual texture. */
+    public static void renderArmor(AbstractClientPlayerEntity player,
+                                   BipedEntityModel<?> model,
+                                   MatrixStack matrices, VertexConsumerProvider consumers,
+                                   int light, float tickDelta, Identifier armorTexture) {
+        if (player.isInvisible()) return;
+        PlayerGenderConfig config = PlayerGenderConfig.getForRender(player.getUuid());
+        if (config.gender != 0 || !config.showInArmor) return;
+        GenderArmorConfig armor = GenderArmorConfig.resolve(player.getEquippedStack(EquipmentSlot.CHEST));
+        if (!armor.coversBreasts() || armor.hideBreasts()) return;
+        boolean bounceEnabled = config.breastPhysics && armor.resistance() < 1.0f;
+        BreastPhysicsSimulator.Pose leftPose = BreastPhysicsSimulator.get(
+            player.getUuid(), true, tickDelta, config.uniboob, config.bustSize);
+        float bSize = leftPose.size;
+        float breastSize = Math.min(bSize * 1.5f, 0.7f);
+        if (bSize > 0.7f) breastSize = bSize;
+        if (breastSize < 0.02f) return;
+        float zOffset = 0.0625f - bSize * 0.0625f;
+        breastSize += Math.abs(bSize - 0.7f);
+        float outward = Math.min(Math.round(config.cleavage * 100.0f), 10.0f);
+        VertexConsumer base = consumers.getBuffer(RenderLayer.getArmorCutoutNoCull(armorTexture));
+        matrices.push();
+        model.body.rotate(matrices);
+        renderSide(player, base, matrices, light, tickDelta, true, false, config, true,
+            bounceEnabled, zOffset, breastSize, outward);
+        renderSide(player, base, matrices, light, tickDelta, false, false, config, true,
+            bounceEnabled, zOffset, breastSize, outward);
         matrices.pop();
     }
 
