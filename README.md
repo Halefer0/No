@@ -8,12 +8,12 @@ Separate port workspace for the exact supplied JARs. The previous 2.8.1 conversi
 - Female torso mesh with five skin-mapped faces per side and the original 5.0 default UV coordinates.
 - Base skin and jacket-overlay UV handling.
 - Movement/jump/body-turn spring-damper motion with bust-size smoothing and configurable bounce/floppiness.
-- Over The Limits limit configuration, enable toggle, and UUID local-override read/write bridge.
+- Over The Limits limit configuration, enable toggle, UUID local-override read/write bridge, and the original optional past-limit mesh scaling behavior.
 - Server-to-client synchronization of player appearance settings, including remote players.
 
 ## Still pending
 - Vehicle-specific and arm-swing physics impulses from 5.0.
-- Full armor material/tightness integration and exact hiding behavior.
+- Remaining armor tightness/texture integrations and exact hiding behavior.
 - UV editor, complete preset UI, networking/config synchronization and remote-player config transfer.
 - Voice/sound behavior and remaining 5.0 customization options.
 - Full in-game visual testing on Minecraft 1.17.1.

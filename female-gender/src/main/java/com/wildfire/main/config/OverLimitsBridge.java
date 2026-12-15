@@ -53,6 +53,18 @@ public final class OverLimitsBridge {
         }
     }
 
+    public static float getScaleFactor(float breastSize) {
+        if (!isEnabled()) return 1.0f;
+        try {
+            Class<?> surgery = Class.forName("gay.ehuh.wildfireoverlimits.config.SurgeryConfig");
+            Object config = surgery.getMethod("getInstance").invoke(null);
+            boolean enabled = Boolean.TRUE.equals(surgery.getMethod("isScalePastLimit").invoke(config));
+            return enabled ? Math.max(1.0f, breastSize * 1.1111112f) : 1.0f;
+        } catch (Exception error) {
+            return 1.0f;
+        }
+    }
+
     private static boolean isEnabled() {
         if (!FabricLoader.getInstance().isModLoaded("wildfireoverlimits")) return false;
         try {

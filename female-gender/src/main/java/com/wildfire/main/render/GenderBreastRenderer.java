@@ -1,6 +1,7 @@
 package com.wildfire.main.render;
 
 import com.wildfire.main.config.PlayerGenderConfig;
+import com.wildfire.main.config.OverLimitsBridge;
 import com.wildfire.main.armor.GenderArmorConfig;
 import com.wildfire.main.physics.BreastPhysicsSimulator;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -58,6 +59,8 @@ public final class GenderBreastRenderer {
                                    int light, float tickDelta, boolean left, boolean overlay, PlayerGenderConfig config,
                                    boolean chestplateOccupied, boolean bounceEnabled, float zOffset, float breastSize, float outward) {
         matrices.push();
+        float overLimitScale = OverLimitsBridge.getScaleFactor(breastSize);
+        if (overLimitScale != 1.0f) matrices.scale(overLimitScale, overLimitScale, overLimitScale);
         float sign = left ? -1.0f : 1.0f;
         BreastPhysicsSimulator.Pose physics = BreastPhysicsSimulator.get(
             player.getUuid(), left, tickDelta, config.uniboob, config.bustSize);
