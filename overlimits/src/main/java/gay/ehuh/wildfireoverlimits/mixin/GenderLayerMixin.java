@@ -15,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * FGM 3.0.1 passes the calculated breastSize as an argument to
- * renderBreastWithTransforms (unlike newer releases that store it in a field).
+ * FGM 3.0.1 combines setupTransformations and render into this method.
+ * Scale immediately before the breast model is rendered, after all pivot
+ * translations and rotations, so enlarging the model does not move its anchor.
  */
 @Mixin(value = GenderLayer.class)
 public abstract class GenderLayerMixin {
@@ -24,8 +25,8 @@ public abstract class GenderLayerMixin {
         method = "renderBreastWithTransforms",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/util/math/MatrixStack;push()V",
-            shift = At.Shift.AFTER
+            target = "Lcom/wildfire/render/GenderLayer;renderBreast(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;Lnet/minecraft/client/render/RenderLayer;IIFZ)V",
+            shift = At.Shift.BEFORE
         ),
         require = 1
     )
