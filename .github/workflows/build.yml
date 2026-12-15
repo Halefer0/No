@@ -22,7 +22,7 @@ jobs:
       - name: Verify both mod jars and required port classes
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           FEMALE="female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar"
           OVER="overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar"
           test -s "$FEMALE"
@@ -48,11 +48,11 @@ jobs:
           unzip -p "$OVER" fabric.mod.json | grep -q '"wildfire_gender": "*"'
           unzip -p "$OVER" fabric.mod.json | grep -q '"fabric-api": "*"'
 
-          sha256sum "$FEMALE" "$OVER" > build/SHA256SUMS.txt
+          sha256sum "$FEMALE" "$OVER" > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: wildfire-fabric-1.17.1-port-builds
           path: |
             female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar
             overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar
-            build/SHA256SUMS.txt
+            SHA256SUMS.txt
