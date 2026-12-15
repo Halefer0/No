@@ -2,6 +2,7 @@ plugins {
     id 'fabric-loom'
 }
 version = project.mod_version
+mixin { defaultRefmapName = 'wildfire_gender.refmap.json' }
 group = 'com.wildfire'
 base { archivesName = 'wildfire-gender-1.17.1' }
 dependencies {

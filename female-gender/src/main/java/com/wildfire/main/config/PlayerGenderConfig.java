@@ -10,10 +10,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 /** Per-player settings persisted in config/FemaleGenderMod/<uuid>.json. */
 public final class PlayerGenderConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final ConcurrentMap<UUID, PlayerGenderConfig> CACHE = new ConcurrentHashMap<>();
     private static final Path DIRECTORY = FabricLoader.getInstance().getConfigDir().resolve("FemaleGenderMod");
     private final UUID playerId;
 
@@ -25,6 +28,8 @@ public final class PlayerGenderConfig {
     public PlayerGenderConfig(UUID playerId) { this.playerId = playerId; }
 
     public static PlayerGenderConfig load(UUID playerId) {
+        PlayerGenderConfig cached = CACHE.get(playerId);
+        if (cached != null) return cached;
         PlayerGenderConfig config = new PlayerGenderConfig(playerId);
         Path file = DIRECTORY.resolve(playerId + ".json");
         if (!Files.isRegularFile(file)) { config.save(); return config; }
@@ -48,6 +53,7 @@ public final class PlayerGenderConfig {
         }
         OverLimitsBridge.loadOverrides(config);
         config.validate();
+        CACHE.put(playerId, config);
         return config;
     }
 
@@ -101,6 +107,7 @@ public final class PlayerGenderConfig {
         } catch (IOException error) {
             System.err.println("[wildfire_gender] Could not save player settings: " + error);
         }
+        CACHE.put(playerId, this);
         OverLimitsBridge.saveOverrides(this);
     }
 }
