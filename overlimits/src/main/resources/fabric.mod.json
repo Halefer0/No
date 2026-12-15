@@ -3,18 +3,19 @@
   "id": "wildfireoverlimits",
   "version": "${version}",
   "name": "Over The Limits for Female Gender Mod",
-  "description": "Minecraft 1.17.1 compatibility port of Over The Limits 1.1.8.",
+  "description": "Minecraft 1.20.1 Fabric port of Over The Limits 1.1.8.",
   "authors": ["Swilia"],
   "license": "MIT",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
-    "main": ["gay.ehuh.wildfireoverlimits.WildfireOverlimits"]
+    "client": ["gay.ehuh.wildfireoverlimits.WildfireOverlimits"]
   },
+  "mixins": ["wildfireoverlimits.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.12.12",
-    "fabric": "*",
-    "minecraft": "1.17.1",
-    "java": ">=16",
+    "fabricloader": ">=0.14.21",
+    "fabric-api": "*",
+    "minecraft": "1.20.1",
+    "java": ">=17",
     "wildfire_gender": "*"
   }
 }
