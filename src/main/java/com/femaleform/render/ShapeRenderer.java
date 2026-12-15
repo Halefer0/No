@@ -116,8 +116,8 @@ public final class ShapeRenderer {
                                      Profile profile,float depth,FormConfig c,boolean front,
                                      float u0,float v0,float u1,float v1) {
         float[][] uv={{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
-        Matrix4f model=e.getModel();
-        Matrix3f normal=e.getNormal();
+        Matrix4f model=e.getPositionMatrix();
+        Matrix3f normal=e.getNormalMatrix();
         for(int i=0;i<4;i++) {
             float x=p[i][0],y=p[i][1],step=0.06F;
             float dx=(torsoPoint(x+step,y,depth,c,front)[2]-torsoPoint(x-step,y,depth,c,front)[2])/(2F*step);
@@ -220,8 +220,8 @@ public final class ShapeRenderer {
                              float u0, float v0, float u1, float v1,
                              float nx, float ny, float nz) {
         float[][] uv = {{u0,v0},{u0,v1},{u1,v1},{u1,v0}};
-        Matrix4f model = e.getModel();
-        Matrix3f normal = e.getNormal();
+        Matrix4f model = e.getPositionMatrix();
+        Matrix3f normal = e.getNormalMatrix();
         for (int i = 0; i < 4; i++) {
             o.vertex(model, p[i][0]/16F, p[i][1]/16F, p[i][2]/16F)
              .color(r,g,b,a).texture(uv[i][0]/64F,uv[i][1]/64F)
