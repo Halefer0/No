@@ -19,6 +19,49 @@ jobs:
           gradle-version: '8.7'
       - name: Build addon
         run: gradle --no-daemon clean :overlimits:build
+      - name: Inspect Female Gender Mod 3.0.1 rendering API (diagnostic)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          find ~/.gradle/caches -type f -name '*.jar' -print0 | while IFS= read -r -d '' J; do
+            if jar tf "$J" 2>/dev/null | grep -q '^com/wildfire/render/GenderLayer.class        shell: bash
+        run: |
+          set -eu
+          JAR="overlimits/build/libs/wildfire-overlimits-1.20.1-${OVERLIMITS_VERSION:-1.1.8-port.20.1.1}.jar"
+          test -s "$JAR"
+          jar tf "$JAR" | grep -q '^fabric.mod.json$'
+          jar tf "$JAR" | grep -q '^wildfireoverlimits.mixins.json$'
+          jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/ConfigurationLimitMixin.class'
+          jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/GenderLayerMixin.class'
+          python3 - "$JAR" <<'PY'
+          import json,sys,zipfile,struct
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              m=json.loads(z.read('fabric.mod.json'))
+              x=json.loads(z.read('wildfireoverlimits.mixins.json'))
+              assert m['id']=='wildfireoverlimits'
+              assert m['depends']['minecraft']=='1.20.1'
+              assert m['depends']['wildfire_gender']=='*'
+              assert 'ConfigurationLimitMixin' in x['client']
+              assert 'GenderLayerMixin' in x['client']
+              cls=next(n for n in z.namelist() if n.endswith('WildfireOverlimits.class'))
+              assert struct.unpack('>H',z.read(cls)[6:8])[0]==61
+          print('Verified Fabric 1.20.1 metadata, mixin entries and Java 17 bytecode.')
+          PY
+          sha256sum "$JAR" > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wildfire-overlimits-1.20.1
+          path: |
+            overlimits/build/libs/wildfire-overlimits-1.20.1-*.jar
+            SHA256SUMS.txt
+; then
+              echo "FGM_RENDER_JAR=$J"
+              jar tf "$J" | grep -E 'com/wildfire/(render|main/config)/.*(GenderLayer|BreastSide|Configuration|FloatConfigKey)'
+              javap -classpath "$J" -p com.wildfire.render.GenderLayer 2>&1 | head -100
+              javap -classpath "$J" -p -c com.wildfire.render.GenderLayer 2>&1 | grep -A70 -B8 -E 'setupTransformations|renderBreast|setupRender' | head -240
+            fi
+          done
       - name: Verify jar metadata, mixins and Java target
         shell: bash
         run: |
