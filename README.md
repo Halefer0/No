@@ -1,20 +1,21 @@
 # Female Gender Mod 5.0.0 + Over The Limits 1.1.8 — Fabric 1.17.1
 
-Separate port workspace for the exact two supplied JARs. The old 2.8.1 conversion is not used as the implementation base.
+Separate port workspace for the exact supplied JARs. The previous 2.8.1 conversion is not used as the implementation base.
 
-## Current implementation
-- Fabric Loom multi-module project targeting Minecraft 1.17.1 / Java 16.
-- Female Gender module metadata and bootstrap entrypoints.
-- Per-player JSON configuration using the 5.0.0 setting names and default preset data.
-- Native 1.17.1 customization screen with sliders and toggles; player settings save to config/FemaleGenderMod/<uuid>.json.
-- Over The Limits module with the original 1.1.8 limit fields/defaults, mod enable toggle, and local override JSON key layout.
-- Over The Limits configured ranges are applied to the shared setting-range API in the core module.
+## Implemented in this port
+- Fabric 1.17.1 / Java 16 multi-module build.
+- Per-player settings file and native customization screen.
+- Female torso mesh with five skin-mapped faces per side and the original 5.0 default UV coordinates.
+- Base skin and jacket-overlay UV handling.
+- Movement/jump/body-turn spring-damper motion with bust-size smoothing and configurable bounce/floppiness.
+- Over The Limits limit configuration, enable toggle, and UUID local-override read/write bridge.
 
-## Not finished
-- Breast geometry renderer and skin/jacket UV mapping.
-- Runtime spring/damper breast physics.
-- Armor-aware rendering, UV editor, full preset UI, and network synchronization.
-- Applying/restoring local over-limit overrides to the live player configuration.
-- In-game testing.
+## Still pending
+- Vehicle-specific and arm-swing physics impulses from 5.0.
+- Full armor material/tightness integration and exact hiding behavior.
+- UV editor, complete preset UI, networking/config synchronization and remote-player config transfer.
+- Voice/sound behavior and remaining 5.0 customization options.
+- Full in-game visual testing on Minecraft 1.17.1.
+- Over The Limits relay/server synchronization features.
 
-The current branch is active port work. Neither JAR should be treated as a complete release until the renderer, physics, override application, and build verification are complete.
+The project builds as two separate JARs, but this is still an incomplete compatibility port and not a final release.

@@ -1,8 +1,9 @@
 pluginManagement {
     repositories {
+        mavenCentral()
+        maven { url = 'https://repo1.maven.org/maven2/' }
         maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
-        mavenCentral()
     }
 }
 rootProject.name = 'wildfire-1.17.1-port'
