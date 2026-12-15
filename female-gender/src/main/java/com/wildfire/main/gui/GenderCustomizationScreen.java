@@ -7,17 +7,29 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.Identifier;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-/** Native Minecraft 1.17.1 customization menu. */
+/**
+ * 1.17.1 port of Wildfire's original three-tab customization screen.
+ * The original background and tab artwork are retained; only the Minecraft
+ * widget/render APIs are adapted to 1.17.1.
+ */
 public final class GenderCustomizationScreen extends Screen {
+    private static final Identifier BG_FEMALE = new Identifier("wildfire_gender", "textures/gui/breast_customization.png");
+    private static final Identifier BG_OTHER = new Identifier("wildfire_gender", "textures/gui/breast_customization_other.png");
+    private static final Identifier TAB_CUSTOM = new Identifier("wildfire_gender", "textures/gui/tabs/breast_customization_tab.png");
+    private static final Identifier TAB_PHYSICS = new Identifier("wildfire_gender", "textures/gui/tabs/breast_physics_tab.png");
+    private static final Identifier TAB_MISC = new Identifier("wildfire_gender", "textures/gui/tabs/miscellaneous_tab.png");
+
+    private enum Tab { CUSTOMIZATION, PHYSICS, MISC }
+    private Tab currentTab = Tab.CUSTOMIZATION;
     private final Screen parent;
     private final PlayerGenderConfig config;
-    private int left, top;
 
     public GenderCustomizationScreen(Screen parent, PlayerGenderConfig config) {
-        super(new LiteralText("Female Gender Mod"));
+        super(new LiteralText("Appearance Settings"));
         this.parent = parent;
         this.config = config;
     }
@@ -25,53 +37,108 @@ public final class GenderCustomizationScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        left = width / 2 - 155;
-        top = Math.max(24, height / 2 - 104);
-        int row = 0;
-        addSlider("Bust size", config.bustSize, 0, (float) WildfireGenderSettings.BUST_SIZE.getMax(), v -> config.bustSize = v, row++);
-        addSlider("Offset X", config.offsetX, (float) WildfireGenderSettings.OFFSET_X.getMin(), (float) WildfireGenderSettings.OFFSET_X.getMax(), v -> config.offsetX = v, row++);
-        addSlider("Offset Y", config.offsetY, (float) WildfireGenderSettings.OFFSET_Y.getMin(), (float) WildfireGenderSettings.OFFSET_Y.getMax(), v -> config.offsetY = v, row++);
-        addSlider("Offset Z", config.offsetZ, (float) WildfireGenderSettings.OFFSET_Z.getMin(), (float) WildfireGenderSettings.OFFSET_Z.getMax(), v -> config.offsetZ = v, row++);
-        addSlider("Cleavage", config.cleavage, 0, 1, v -> config.cleavage = v, row++);
-        addSlider("Bounce", config.bounceMultiplier, 0, (float) WildfireGenderSettings.BOUNCE.getMax(), v -> config.bounceMultiplier = v, row++);
-        addSlider("Floppiness", config.floppyMultiplier, 0.25f, (float) WildfireGenderSettings.FLOPPY.getMax(), v -> config.floppyMultiplier = v, row++);
-        addSlider("Voice pitch", config.voicePitch, (float) WildfireGenderSettings.VOICE_PITCH.getMin(), (float) WildfireGenderSettings.VOICE_PITCH.getMax(), v -> config.voicePitch = v, row++);
-        int buttonY = top + 8 * 22 + 4;
-        addDrawableChild(new ButtonWidget(left, buttonY, 150, 20, new LiteralText("Gender: " + genderName(config.gender)), button -> {
+        clearChildren();
+        final int center = width / 2;
+        final int y = height / 2 - 11;
+        final int tabY = y - 52;
+
+        addTab("Customization", center - 130, tabY, currentTab != Tab.CUSTOMIZATION, Tab.CUSTOMIZATION);
+        addTab("Physics", center - 42, tabY, currentTab != Tab.PHYSICS, Tab.PHYSICS);
+        addTab("Misc", center + 46, tabY, currentTab != Tab.MISC, Tab.MISC);
+
+        final int contentY = y - 3 - 21;
+        switch (currentTab) {
+            case CUSTOMIZATION: initCustomization(center, contentY); break;
+            case PHYSICS: initPhysics(center, contentY); break;
+            case MISC: initMisc(center, contentY); break;
+        }
+    }
+
+    private void addTab(String label, int x, int y, boolean active, Tab tab) {
+        addDrawableChild(new ButtonWidget(x, y, 84, 12, new LiteralText(label), b -> {
+            currentTab = tab;
+            clearAndInit();
+        }));
+        // Selected tab is disabled, matching the original tab strip behavior.
+        children().get(children().size() - 1).active = active;
+    }
+
+    private void initCustomization(int center, int y) {
+        final int x = center - 36;
+        final int half = 81;
+        addSlider("Bust size", config.bustSize, 0, WildfireGenderSettings.BUST_SIZE.getMax(),
+                v -> config.bustSize = v, x, y - 2, 166, 20);
+        addSlider("Separation", config.offsetX, (float) WildfireGenderSettings.OFFSET_X.getMin(),
+                (float) WildfireGenderSettings.OFFSET_X.getMax(), v -> config.offsetX = v, x, y + 22, half, 20);
+        addSlider("Height", config.offsetY, (float) WildfireGenderSettings.OFFSET_Y.getMin(),
+                (float) WildfireGenderSettings.OFFSET_Y.getMax(), v -> config.offsetY = v, x + half + 4, y + 22, half, 20);
+        addSlider("Depth", config.offsetZ, (float) WildfireGenderSettings.OFFSET_Z.getMin(),
+                (float) WildfireGenderSettings.OFFSET_Z.getMax(), v -> config.offsetZ = v, x, y + 46, half, 20);
+        addSlider("Cleavage", config.cleavage, 0, 1, v -> config.cleavage = v, x + half + 4, y + 46, half, 20);
+        addDrawableChild(new ButtonWidget(x + 23, height / 2 + 43, 120, 15,
+                new LiteralText("UV Editor"), b -> {}));
+    }
+
+    private void initPhysics(int center, int y) {
+        final int x = center - 36;
+        final int half = 81;
+        addToggle("Breast physics", config.breastPhysics, x, y - 2, 166, 20,
+                v -> config.breastPhysics = v);
+        addToggle("Uniboob", config.uniboob, x, y + 22, 166, 20,
+                v -> config.uniboob = v);
+        addSlider("Bounce", config.bounceMultiplier, 0, WildfireGenderSettings.BOUNCE.getMax(),
+                v -> config.bounceMultiplier = v, x, y + 46, half, 20);
+        addSlider("Floppiness", config.floppyMultiplier, 0.25f, WildfireGenderSettings.FLOPPY.getMax(),
+                v -> config.floppyMultiplier = v, x + half + 4, y + 46, half, 20);
+        addDrawableChild(new ButtonWidget(center - 130, height / 2 + 65, 80, 15,
+                new LiteralText("Jump"), b -> {}));
+    }
+
+    private void initMisc(int center, int y) {
+        final int x = center - 36;
+        addToggle("Hurt sounds", config.hurtSounds, x, y - 2, 166, 20,
+                v -> config.hurtSounds = v);
+        addSlider("Voice pitch", config.voicePitch, (float) WildfireGenderSettings.VOICE_PITCH.getMin(),
+                (float) WildfireGenderSettings.VOICE_PITCH.getMax(), v -> config.voicePitch = v, x, y + 22, 81, 20);
+        addToggle("Hide in armor", !config.showInArmor, x, y + 46, 166, 20,
+                v -> config.showInArmor = !v);
+        addToggle("Gender: " + genderName(config.gender), false, x, y + 70, 166, 20, v -> {
             config.gender = (config.gender + 1) % 3;
-            button.setMessage(new LiteralText("Gender: " + genderName(config.gender)));
-        }));
-        addDrawableChild(new ButtonWidget(left + 160, buttonY, 150, 20, new LiteralText("Physics: " + onOff(config.breastPhysics)), button -> {
-            config.breastPhysics = !config.breastPhysics;
-            button.setMessage(new LiteralText("Physics: " + onOff(config.breastPhysics)));
-        }));
-        addDrawableChild(new ButtonWidget(left, buttonY + 23, 150, 20, new LiteralText("Show in armor: " + onOff(config.showInArmor)), button -> {
-            config.showInArmor = !config.showInArmor;
-            button.setMessage(new LiteralText("Show in armor: " + onOff(config.showInArmor)));
-        }));
-        addDrawableChild(new ButtonWidget(left + 160, buttonY + 23, 150, 20, new LiteralText("Save and close"), button -> onClose()));
-        addDrawableChild(new ButtonWidget(left, buttonY + 46, 150, 20, new LiteralText("Uniboob: " + onOff(config.uniboob)), button -> {
-            config.uniboob = !config.uniboob;
-            button.setMessage(new LiteralText("Uniboob: " + onOff(config.uniboob)));
-        }));
-        addDrawableChild(new ButtonWidget(left + 160, buttonY + 46, 150, 20, new LiteralText("Hurt sounds: " + onOff(config.hurtSounds)), button -> {
-            config.hurtSounds = !config.hurtSounds;
-            button.setMessage(new LiteralText("Hurt sounds: " + onOff(config.hurtSounds)));
+        });
+    }
+
+    private void addToggle(String label, boolean initial, int x, int y, int w, int h, Consumer<Boolean> changed) {
+        final boolean[] state = { initial };
+        addDrawableChild(new ButtonWidget(x, y, w, h,
+                new LiteralText(label + ": " + (state[0] ? "Enabled" : "Disabled")), b -> {
+            state[0] = !state[0];
+            changed.accept(state[0]);
+            b.setMessage(new LiteralText(label + ": " + (state[0] ? "Enabled" : "Disabled")));
         }));
     }
 
-    private void addSlider(String label, float current, float min, float max, Consumer<Float> changed, int row) {
+    private void addSlider(String label, float current, float min, float max,
+                           Consumer<Float> changed, int x, int y, int w, int h) {
         float safeMax = Math.max(min + 0.0001f, max);
         double normalized = Math.max(0, Math.min(1, (current - min) / (safeMax - min)));
-        addDrawableChild(new ValueSlider(left, top + row * 22, 310, 20, label, normalized, min, safeMax, changed));
+        addDrawableChild(new ValueSlider(x, y, w, h, label, normalized, min, safeMax, changed));
     }
-    private static String onOff(boolean value) { return value ? "On" : "Off"; }
-    private static String genderName(int value) { return value == 1 ? "Male" : value == 2 ? "Other" : "Female"; }
+
+    private static String genderName(int value) {
+        return value == 1 ? "Male" : value == 2 ? "Other" : "Female";
+    }
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
-        drawCenteredText(matrices, textRenderer, title, width / 2, 10, 0xFFFFFF);
+        int center = width / 2;
+        Identifier body = config.gender == 2 ? BG_OTHER : BG_FEMALE;
+        drawTexture(matrices, body, center - 136, height / 2 - 69, 0, 0, 272, 130, 512, 512);
+        Identifier tab = currentTab == Tab.CUSTOMIZATION ? TAB_CUSTOM :
+                currentTab == Tab.PHYSICS ? TAB_PHYSICS : TAB_MISC;
+        int tabHeight = currentTab == Tab.CUSTOMIZATION ? 80 : currentTab == Tab.PHYSICS ? 104 : 128;
+        drawTexture(matrices, tab, center - 42, height / 2 - 43, 0, 0, 178, tabHeight, 512, 512);
+        drawCenteredText(matrices, textRenderer, title, center, height / 2 - 82, 0xFFFFFF);
         super.render(matrices, mouseX, mouseY, delta);
     }
 
@@ -87,16 +154,18 @@ public final class GenderCustomizationScreen extends Screen {
         private final String label;
         private final float min, max;
         private final Consumer<Float> changed;
-        private ValueSlider(int x, int y, int width, int height, String label, double value,
-                            float min, float max, Consumer<Float> changed) {
+        ValueSlider(int x, int y, int width, int height, String label, double value,
+                    float min, float max, Consumer<Float> changed) {
             super(x, y, width, height, new LiteralText(label), value);
             this.label = label; this.min = min; this.max = max; this.changed = changed;
             updateMessage();
         }
         @Override protected void updateMessage() {
-            float v = (float) (min + value * (max - min));
+            float v = min + (float) value * (max - min);
             setMessage(new LiteralText(label + ": " + String.format(Locale.ROOT, "%.2f", v)));
         }
-        @Override protected void applyValue() { changed.accept((float) (min + value * (max - min))); }
+        @Override protected void applyValue() {
+            changed.accept(min + (float) value * (max - min));
+        }
     }
 }
