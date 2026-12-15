@@ -50,6 +50,14 @@ public final class GenderCustomizationScreen extends Screen {
             button.setMessage(new LiteralText("Show in armor: " + onOff(config.showInArmor)));
         }));
         addDrawableChild(new ButtonWidget(left + 160, buttonY + 23, 150, 20, new LiteralText("Save and close"), button -> onClose()));
+        addDrawableChild(new ButtonWidget(left, buttonY + 46, 150, 20, new LiteralText("Uniboob: " + onOff(config.uniboob)), button -> {
+            config.uniboob = !config.uniboob;
+            button.setMessage(new LiteralText("Uniboob: " + onOff(config.uniboob)));
+        }));
+        addDrawableChild(new ButtonWidget(left + 160, buttonY + 46, 150, 20, new LiteralText("Hurt sounds: " + onOff(config.hurtSounds)), button -> {
+            config.hurtSounds = !config.hurtSounds;
+            button.setMessage(new LiteralText("Hurt sounds: " + onOff(config.hurtSounds)));
+        }));
     }
 
     private void addSlider(String label, float current, float min, float max, Consumer<Float> changed, int row) {

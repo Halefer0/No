@@ -11,6 +11,7 @@ Separate port workspace for the exact supplied JARs. The previous 2.8.1 conversi
 - Movement/jump/body-turn spring-damper motion with bust-size smoothing and configurable bounce/floppiness.
 - Over The Limits limit configuration, enable toggle, UUID local-override read/write bridge, and the original optional past-limit mesh scaling behavior.
 - Server-to-client synchronization of player appearance settings, including remote players.
+- Original Female Gender hurt-voice clips, gender-aware playback, and configurable voice pitch.
 
 ## Still pending
 - Vehicle-specific and arm-swing physics impulses from 5.0.
