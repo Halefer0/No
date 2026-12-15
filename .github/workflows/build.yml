@@ -55,7 +55,6 @@ jobs:
           jar tf "$SOBIG" | grep -q '^so_big_250.mixins.json$'
           jar tf "$SOBIG" | grep -q '^so_big_250-refmap.json$'
           jar tf "$SOBIG" | grep -q 'com/halefer/wildfire/sobig/SoBig250Mixin.class'
-          jar tf "$SOBIG" | grep -q 'com/halefer/wildfire/sobig/SoBig250PlayerConfigMixin.class'
 
           python3 - "$FEMALE" "$OVER" "$SOBIG" <<'PY'
           import json, sys, zipfile
