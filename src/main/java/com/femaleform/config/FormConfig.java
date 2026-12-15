@@ -48,12 +48,12 @@ public final class FormConfig {
         }
     }
     private void sanitize() {
-        chestSize=clamp(chestSize,2.5F); chestSpacing=clamp(chestSpacing,1F);
-        chestHeight=clamp(chestHeight,1F); chestDepth=clamp(chestDepth,1F);
-        waist=clamp(waist,1F); waistHeight=clamp(waistHeight,1F); hips=clamp(hips,1F);
-        buttSize=clamp(buttSize,2.5F); buttHeight=clamp(buttHeight,1F); buttDepth=clamp(buttDepth,1F);
+        chestSize=clamp(chestSize); chestSpacing=clamp(chestSpacing);
+        chestHeight=clamp(chestHeight); chestDepth=clamp(chestDepth);
+        waist=clamp(waist); waistHeight=clamp(waistHeight); hips=clamp(hips);
+        buttSize=clamp(buttSize); buttHeight=clamp(buttHeight); buttDepth=clamp(buttDepth);
     }
-    private static float clamp(float v,float max) {
-        return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(max, v));
+    private static float clamp(float v) {
+        return Float.isNaN(v) || Float.isInfinite(v) ? 0F : Math.max(0F, Math.min(1F, v));
     }
 }
