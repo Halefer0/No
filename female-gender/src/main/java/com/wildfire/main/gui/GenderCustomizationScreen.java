@@ -29,9 +29,14 @@ public final class GenderCustomizationScreen extends Screen {
     private final PlayerGenderConfig config;
 
     public GenderCustomizationScreen(Screen parent, PlayerGenderConfig config) {
+        this(parent, config, Tab.CUSTOMIZATION);
+    }
+
+    private GenderCustomizationScreen(Screen parent, PlayerGenderConfig config, Tab initialTab) {
         super(new LiteralText("Appearance Settings"));
         this.parent = parent;
         this.config = config;
+        this.currentTab = initialTab;
     }
 
     @Override
@@ -55,12 +60,12 @@ public final class GenderCustomizationScreen extends Screen {
     }
 
     private void addTab(String label, int x, int y, boolean active, Tab tab) {
-        addDrawableChild(new ButtonWidget(x, y, 84, 12, new LiteralText(label), b -> {
-            currentTab = tab;
-            clearAndInit();
-        }));
+        ButtonWidget button = new ButtonWidget(x, y, 84, 12, new LiteralText(label), b -> {
+            if (client != null) client.setScreen(new GenderCustomizationScreen(parent, config, tab));
+        });
         // Selected tab is disabled, matching the original tab strip behavior.
-        children().get(children().size() - 1).active = active;
+        button.active = active;
+        addDrawableChild(button);
     }
 
     private void initCustomization(int center, int y) {
@@ -102,9 +107,11 @@ public final class GenderCustomizationScreen extends Screen {
                 (float) WildfireGenderSettings.VOICE_PITCH.getMax(), v -> config.voicePitch = v, x, y + 22, 81, 20);
         addToggle("Hide in armor", !config.showInArmor, x, y + 46, 166, 20,
                 v -> config.showInArmor = !v);
-        addToggle("Gender: " + genderName(config.gender), false, x, y + 70, 166, 20, v -> {
+        addDrawableChild(new ButtonWidget(x, y + 70, 166, 20,
+                new LiteralText("Gender: " + genderName(config.gender)), b -> {
             config.gender = (config.gender + 1) % 3;
-        });
+            b.setMessage(new LiteralText("Gender: " + genderName(config.gender)));
+        }));
     }
 
     private void addToggle(String label, boolean initial, int x, int y, int w, int h, Consumer<Boolean> changed) {
