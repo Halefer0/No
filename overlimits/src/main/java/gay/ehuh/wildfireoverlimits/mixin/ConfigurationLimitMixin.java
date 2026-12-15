@@ -2,6 +2,7 @@ package gay.ehuh.wildfireoverlimits.mixin;
 
 import com.wildfire.main.config.Configuration;
 import com.wildfire.main.config.FloatConfigKey;
+import gay.ehuh.wildfireoverlimits.config.ModConfigManager;
 import gay.ehuh.wildfireoverlimits.config.SurgeryConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -23,6 +24,7 @@ public abstract class ConfigurationLimitMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void wildfireoverlimits$replaceLimits(CallbackInfo ci) {
+        if (!ModConfigManager.getConfig().isEnabled()) return;
         SurgeryConfig c = SurgeryConfig.getInstance();
         BUST_SIZE = new FloatConfigKey("bust_size", 0.6F, 0.0F, (float) c.getBustSizeMax());
         BREASTS_OFFSET_X = new FloatConfigKey("breasts_xOffset", 0.0F, (float) c.getBustOffsetXMin(), (float) c.getBustOffsetXMax());
