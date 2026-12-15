@@ -17,16 +17,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '7.3.3'
-      - name: Build both mods
+      - name: Build all three mods
         run: gradle clean build
-      - name: Verify both mod jars and required port classes
+      - name: Verify all mod jars and metadata
         shell: bash
         run: |
           set -eu
           FEMALE="female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar"
           OVER="overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar"
+          SOBIG="so-big-250/build/libs/so-big-250-1.17.1-1.0.1-port.1.jar"
           test -s "$FEMALE"
           test -s "$OVER"
+          test -s "$SOBIG"
 
           jar tf "$FEMALE" | grep -q '^fabric.mod.json$'
           jar tf "$FEMALE" | grep -q '^wildfire_gender.mixins.json$'
@@ -42,12 +44,25 @@ jobs:
           jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/LivingEntityHurtSoundMixin.class'
           jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage.ogg'
           jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage2.ogg'
-          python3 - "$FEMALE" "$OVER" <<'PY'
+
+          jar tf "$OVER" | grep -q '^fabric.mod.json$'
+          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/SurgeryConfig.class'
+          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/ModConfigManager.class'
+          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/WildfireOverlimits.class'
+          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/overrides/LocalOverrideStore.class'
+
+          jar tf "$SOBIG" | grep -q '^fabric.mod.json$'
+          jar tf "$SOBIG" | grep -q '^so_big_250.mixins.json$'
+          jar tf "$SOBIG" | grep -q '^so_big_250-refmap.json$'
+          jar tf "$SOBIG" | grep -q 'com/halefer/wildfire/sobig/SoBig250Mixin.class'
+
+          python3 - "$FEMALE" "$OVER" "$SOBIG" <<'PY'
           import json, sys, zipfile
 
           expected = {
               "wildfire_gender": {"fabric": "*", "minecraft": "1.17.1"},
               "wildfireoverlimits": {"fabric": "*", "minecraft": "1.17.1", "wildfire_gender": "*"},
+              "so_big_250": {"fabric": "*", "minecraft": "1.17.1", "wildfire_gender": "5.0.0-port.1"},
           }
           for path, (mod_id, required) in zip(sys.argv[1:], expected.items()):
               with zipfile.ZipFile(path) as jar:
@@ -60,21 +75,15 @@ jobs:
                       f"got {depends.get(dependency)!r}"
                   )
               assert "fabric-api" not in depends, f"{path}: obsolete fabric-api dependency ID"
-          print("Both Fabric metadata files are valid for Minecraft 1.17.1.")
+          print("All three Fabric metadata files are valid for Minecraft 1.17.1.")
           PY
 
-          jar tf "$OVER" | grep -q '^fabric.mod.json$'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/SurgeryConfig.class'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/ModConfigManager.class'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/WildfireOverlimits.class'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/overrides/LocalOverrideStore.class'
-          unzip -p "$OVER" fabric.mod.json | grep -q '"id": "wildfireoverlimits"'
-
-          sha256sum "$FEMALE" "$OVER" > SHA256SUMS.txt
+          sha256sum "$FEMALE" "$OVER" "$SOBIG" > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: wildfire-fabric-1.17.1-port-builds
           path: |
             female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar
             overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar
+            so-big-250/build/libs/so-big-250-1.17.1-1.0.1-port.1.jar
             SHA256SUMS.txt
