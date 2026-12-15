@@ -1,9 +1,9 @@
-name: Build Wildfire ports for Fabric 1.17.1
+name: Build Over The Limits for Fabric 1.20.1
 on:
   push:
-    branches: [wildfire-5-overlimits-1.17.1]
+    branches: [wildfire-overlimits-1.20.1]
   pull_request:
-    branches: [wildfire-5-overlimits-1.17.1]
+    branches: [wildfire-overlimits-1.20.1]
   workflow_dispatch:
 jobs:
   build:
@@ -13,77 +13,40 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '16'
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: '7.3.3'
-      - name: Build all three mods
-        run: gradle clean build
-      - name: Verify all mod jars and metadata
+          gradle-version: '8.7'
+      - name: Build addon
+        run: gradle --no-daemon clean :overlimits:build
+      - name: Verify jar metadata, mixins and Java target
         shell: bash
         run: |
           set -eu
-          FEMALE="female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar"
-          OVER="overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar"
-          SOBIG="so-big-250/build/libs/so-big-250-1.17.1-1.0.1-port.1.jar"
-          test -s "$FEMALE"
-          test -s "$OVER"
-          test -s "$SOBIG"
-
-          jar tf "$FEMALE" | grep -q '^fabric.mod.json$'
-          jar tf "$FEMALE" | grep -q '^wildfire_gender.mixins.json$'
-          jar tf "$FEMALE" | grep -q '^wildfire_gender.refmap.json$'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/render/GenderBreastRenderer.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/config/PlayerGenderConfig.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/config/OverLimitsBridge.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/gui/GenderCustomizationScreen.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/physics/BreastPhysicsSimulator.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/armor/GenderArmorConfig.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/ArmorFeatureRendererMixin.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/main/network/PlayerGenderServerNetworking.class'
-          jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/LivingEntityHurtSoundMixin.class'
-          jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage.ogg'
-          jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage2.ogg'
-
-          jar tf "$OVER" | grep -q '^fabric.mod.json$'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/SurgeryConfig.class'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/config/ModConfigManager.class'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/WildfireOverlimits.class'
-          jar tf "$OVER" | grep -q 'gay/ehuh/wildfireoverlimits/overrides/LocalOverrideStore.class'
-
-          jar tf "$SOBIG" | grep -q '^fabric.mod.json$'
-          jar tf "$SOBIG" | grep -q '^so_big_250.mixins.json$'
-          jar tf "$SOBIG" | grep -q '^so_big_250-refmap.json$'
-          jar tf "$SOBIG" | grep -q 'com/halefer/wildfire/sobig/SoBig250Mixin.class'
-
-          python3 - "$FEMALE" "$OVER" "$SOBIG" <<'PY'
-          import json, sys, zipfile
-
-          expected = {
-              "wildfire_gender": {"fabric": "*", "minecraft": "1.17.1"},
-              "wildfireoverlimits": {"fabric": "*", "minecraft": "1.17.1", "wildfire_gender": "*"},
-              "so_big_250": {"fabric": "*", "minecraft": "1.17.1", "wildfire_gender": "5.0.0-port.1"},
-          }
-          for path, (mod_id, required) in zip(sys.argv[1:], expected.items()):
-              with zipfile.ZipFile(path) as jar:
-                  metadata = json.loads(jar.read("fabric.mod.json"))
-              assert metadata.get("id") == mod_id, f"{path}: unexpected mod id {metadata.get('id')!r}"
-              depends = metadata.get("depends", {})
-              for dependency, version in required.items():
-                  assert depends.get(dependency) == version, (
-                      f"{path}: expected depends[{dependency!r}]={version!r}, "
-                      f"got {depends.get(dependency)!r}"
-                  )
-              assert "fabric-api" not in depends, f"{path}: obsolete fabric-api dependency ID"
-          print("All three Fabric metadata files are valid for Minecraft 1.17.1.")
+          JAR="overlimits/build/libs/wildfire-overlimits-1.20.1-${OVERLIMITS_VERSION:-1.1.8-port.20.1.1}.jar"
+          test -s "$JAR"
+          jar tf "$JAR" | grep -q '^fabric.mod.json$'
+          jar tf "$JAR" | grep -q '^wildfireoverlimits.mixins.json$'
+          jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/ConfigurationLimitMixin.class'
+          jar tf "$JAR" | grep -q 'gay/ehuh/wildfireoverlimits/mixin/GenderLayerMixin.class'
+          python3 - "$JAR" <<'PY'
+          import json,sys,zipfile,struct
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              m=json.loads(z.read('fabric.mod.json'))
+              x=json.loads(z.read('wildfireoverlimits.mixins.json'))
+              assert m['id']=='wildfireoverlimits'
+              assert m['depends']['minecraft']=='1.20.1'
+              assert m['depends']['wildfire_gender']=='*'
+              assert 'ConfigurationLimitMixin' in x['client']
+              assert 'GenderLayerMixin' in x['client']
+              cls=next(n for n in z.namelist() if n.endswith('WildfireOverlimits.class'))
+              assert struct.unpack('>H',z.read(cls)[6:8])[0]==61
+          print('Verified Fabric 1.20.1 metadata, mixin entries and Java 17 bytecode.')
           PY
-
-          sha256sum "$FEMALE" "$OVER" "$SOBIG" > SHA256SUMS.txt
+          sha256sum "$JAR" > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: wildfire-fabric-1.17.1-port-builds
+          name: wildfire-overlimits-1.20.1
           path: |
-            female-gender/build/libs/wildfire-gender-1.17.1-5.0.0-port.1.jar
-            overlimits/build/libs/wildfire-overlimits-1.17.1-1.1.8-port.1.jar
-            so-big-250/build/libs/so-big-250-1.17.1-1.0.1-port.1.jar
+            overlimits/build/libs/wildfire-overlimits-1.20.1-*.jar
             SHA256SUMS.txt
