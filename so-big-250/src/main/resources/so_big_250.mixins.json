@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.halefer.wildfire.sobig",
   "compatibilityLevel": "JAVA_16",
-  "client": ["SoBig250Mixin"],
+  "client": ["SoBig250Mixin$CustomizationScreenMixin", "SoBig250Mixin$PlayerConfigMixin"],
   "injectors": {
     "defaultRequire": 1
   }
