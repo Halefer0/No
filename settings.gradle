@@ -1,10 +1,9 @@
 pluginManagement {
     repositories {
-        mavenCentral()
-        maven { url = 'https://repo1.maven.org/maven2/' }
-        maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
     }
 }
-rootProject.name = 'wildfire-1.17.1-port'
-include 'female-gender', 'overlimits', 'so-big-250'
+rootProject.name = 'wildfire-overlimits-1.20.1'
+include 'overlimits'
