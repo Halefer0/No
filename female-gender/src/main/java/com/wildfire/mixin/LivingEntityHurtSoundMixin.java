@@ -21,7 +21,7 @@ public abstract class LivingEntityHurtSoundMixin {
     private void wildfire$playGenderHurtSound(DamageSource source, CallbackInfo ci) {
         if (!((Object) this instanceof PlayerEntity)) return;
         PlayerEntity player = (PlayerEntity) (Object) this;
-        if (!player.getWorld().isClient || getHurtSound(source) == null) return;
+        if (!player.world.isClient || getHurtSound(source) == null) return;
         PlayerGenderConfig config = PlayerGenderConfig.getForRender(player.getUuid());
         if (!config.hurtSounds || config.gender == 1) return;
         float jitter = player.getRandom().nextFloat() - player.getRandom().nextFloat();
