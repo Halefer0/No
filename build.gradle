@@ -1,9 +1,10 @@
 plugins {
-    id 'fabric-loom' version '0.10-SNAPSHOT'
+    id 'fabric-loom' version '1.6.12'
     id 'maven-publish'
 }
 version = project.mod_version
 group = project.maven_group
+base { archivesName = project.archives_base_name }
 repositories { mavenCentral() }
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -16,17 +17,14 @@ processResources {
     filesMatching("fabric.mod.json") { expand "version": project.version }
 }
 tasks.withType(JavaCompile).configureEach {
-    options.release = 16
+    options.release = 17
     options.encoding = "UTF-8"
 }
 java {
-    sourceCompatibility = JavaVersion.VERSION_16
-    targetCompatibility = JavaVersion.VERSION_16
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
 }
-
 loom {
-    mixin {
-        defaultRefmapName = "femaleform-refmap.json"
-    }
+    mixin { defaultRefmapName = "femaleform-refmap.json" }
 }
