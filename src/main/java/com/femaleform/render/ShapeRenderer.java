@@ -4,8 +4,8 @@ import com.femaleform.config.FormConfig;
 import com.femaleform.geometry.Profile;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Matrix3f;
-import net.minecraft.util.math.Matrix4f;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 /** Custom pixel-space body geometry using the vanilla 64x64 player-skin atlas. */
 public final class ShapeRenderer {
