@@ -5,6 +5,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.wildfire.main.Breasts;
+import com.wildfire.main.GenderPlayer;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -18,14 +20,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** JSON storage for local out-of-range values; profile hooks are version-specific. */
+/** Stores only local-player values which exceed Female Gender Mod 3.0.1 stock limits. */
 public final class LocalOverrideStore {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path DIRECTORY = FabricLoader.getInstance().getConfigDir()
         .resolve("FemaleGenderMod").resolve("local_overrides");
     private static final List<String> KEYS = Collections.unmodifiableList(Arrays.asList(
         "bust_size", "breasts_xOffset", "breasts_yOffset", "breasts_zOffset",
-        "breasts_cleavage", "bounce_multiplier", "floppy_multiplier"
+        "bounce_multiplier", "floppy_multiplier"
     ));
 
     private LocalOverrideStore() {}
@@ -53,6 +55,23 @@ public final class LocalOverrideStore {
         }
     }
 
+    public static synchronized void save(GenderPlayer player) {
+        if (player == null) return;
+        Map<String, Float> values = new LinkedHashMap<>();
+        addIfOutside(values, "bust_size", player.getBustSize(), 0.0F, 0.8F);
+        Breasts breasts = player.getBreasts();
+        addIfOutside(values, "breasts_xOffset", breasts.getXOffset(), -1.0F, 1.0F);
+        addIfOutside(values, "breasts_yOffset", breasts.getYOffset(), -1.0F, 1.0F);
+        addIfOutside(values, "breasts_zOffset", breasts.getZOffset(), -1.0F, 0.0F);
+        addIfOutside(values, "bounce_multiplier", player.getBounceMultiplierRaw(), 0.0F, 0.5F);
+        addIfOutside(values, "floppy_multiplier", player.getFloppiness(), 0.25F, 1.0F);
+        write(player.uuid, values);
+    }
+
+    private static void addIfOutside(Map<String, Float> values, String key, float value, float min, float max) {
+        if (Float.isFinite(value) && (value < min || value > max)) values.put(key, value);
+    }
+
     public static synchronized void write(UUID playerId, Map<String, Float> values) {
         try {
             JsonObject json = new JsonObject();
@@ -66,6 +85,20 @@ public final class LocalOverrideStore {
         } catch (IOException error) {
             System.err.println("[wildfireoverlimits] Could not save overrides for " + playerId + ": " + error);
         }
+    }
+
+    public static void apply(GenderPlayer player) {
+        if (player == null) return;
+        Map<String, Float> values = read(player.uuid);
+        if (values.isEmpty()) return;
+        Float value;
+        if ((value = values.get("bust_size")) != null) player.updateBustSize(value);
+        Breasts breasts = player.getBreasts();
+        if ((value = values.get("breasts_xOffset")) != null) breasts.updateXOffset(value);
+        if ((value = values.get("breasts_yOffset")) != null) breasts.updateYOffset(value);
+        if ((value = values.get("breasts_zOffset")) != null) breasts.updateZOffset(value);
+        if ((value = values.get("bounce_multiplier")) != null) player.updateBounceMultiplier(value);
+        if ((value = values.get("floppy_multiplier")) != null) player.updateFloppiness(value);
     }
 
     public static synchronized void remove(UUID playerId) {
