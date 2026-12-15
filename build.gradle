@@ -1,9 +1,10 @@
 plugins {
-    id 'fabric-loom' version '0.10.66' apply false
+    id 'fabric-loom' version '1.6.12' apply false
 }
 allprojects {
     repositories {
         mavenCentral()
         maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://api.modrinth.com/maven' }
     }
 }
