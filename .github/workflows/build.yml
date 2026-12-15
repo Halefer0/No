@@ -34,6 +34,7 @@ jobs:
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/render/GenderBreastRenderer.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/physics/BreastPhysicsSimulator.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/armor/GenderArmorConfig.class'
+          jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/ArmorFeatureRendererMixin.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/main/network/PlayerGenderServerNetworking.class'
           jar tf "$FEMALE" | grep -q 'com/wildfire/mixin/LivingEntityHurtSoundMixin.class'
           jar tf "$FEMALE" | grep -q 'assets/wildfire_gender/sounds/female_damage.ogg'
