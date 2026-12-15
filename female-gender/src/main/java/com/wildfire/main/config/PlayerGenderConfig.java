@@ -46,6 +46,7 @@ public final class PlayerGenderConfig {
         } catch (Exception error) {
             System.err.println("[wildfire_gender] Could not load player settings: " + error);
         }
+        OverLimitsBridge.loadOverrides(config);
         config.validate();
         return config;
     }
@@ -70,6 +71,8 @@ public final class PlayerGenderConfig {
         bounceMultiplier = clamp(bounceMultiplier, 0, 100); floppyMultiplier = clamp(floppyMultiplier, 0.25f, 100);
         if (gender < 0 || gender > 2) gender = 0;
     }
+
+    public UUID getPlayerId() { return playerId; }
 
     public void applyToSettings() {
         WildfireGenderSettings.BUST_SIZE.set(bustSize);
@@ -98,5 +101,6 @@ public final class PlayerGenderConfig {
         } catch (IOException error) {
             System.err.println("[wildfire_gender] Could not save player settings: " + error);
         }
+        OverLimitsBridge.saveOverrides(this);
     }
 }
