@@ -7,7 +7,7 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * FGM 3.0.1 passes the calculated breastSize as an argument to
  * renderBreastWithTransforms (unlike newer releases that store it in a field).
  */
-@Mixin(value = GenderLayer.class, remap = false)
+@Mixin(value = GenderLayer.class)
 public abstract class GenderLayerMixin {
     @Inject(
         method = "renderBreastWithTransforms",
@@ -30,7 +30,7 @@ public abstract class GenderLayerMixin {
         require = 1
     )
     private void wildfireoverlimits$scaleBreasts(
-            PlayerEntity entity,
+            AbstractClientPlayerEntity entity,
             ModelPart body,
             ItemStack armorStack,
             MatrixStack matrixStack,
