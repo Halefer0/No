@@ -35,7 +35,11 @@ jobs:
               javap -classpath "$J" -p com.wildfire.main.config.Configuration 2>&1 | head -220
               javap -classpath "$J" -p -c com.wildfire.main.config.Configuration 2>&1 | grep -A8 -B3 -E 'BUST_SIZE|BREASTS_OFFSET|BOUNCE_MULTIPLIER|FLOPPY_MULTIPLIER' | head -220
               javap -classpath "$J" -p com.wildfire.main.config.FloatConfigKey 2>&1 | head -180
-              javap -classpath "$J" -p com.wildfire.main.Breasts 2>&1 | head -120
+              javap -classpath "$J" -p com.wildfire.main.GenderPlayer 2>&1 | head -220
+              javap -classpath "$J" -p -c com.wildfire.main.GenderPlayer 2>&1 | head -500
+              javap -classpath "$J" -p com.wildfire.main.Breasts 2>&1 | head -160
+              javap -classpath "$J" -p com.wildfire.main.WildfireGender 2>&1 | head -180
+              javap -classpath "$J" -p com.wildfire.mixins.PlayerEntityMixin 2>&1 | head -180
               javap -classpath "$J" -p com.wildfire.main.entitydata.EntityConfig 2>&1 | head -140
             fi
           done
