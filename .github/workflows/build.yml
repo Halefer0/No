@@ -30,6 +30,8 @@ jobs:
               jar tf "$J" | grep -E 'com/wildfire/(render|main/config)/.*(GenderLayer|BreastSide|Configuration|FloatConfigKey)'
               javap -classpath "$J" -p com.wildfire.render.GenderLayer 2>&1 | head -100
               javap -classpath "$J" -p -c -l com.wildfire.render.GenderLayer 2>&1 | sed -n '/private void renderBreastWithTransforms/,/private void renderBreast(/p' | head -360
+              echo "=== ALL FGM CLASSES ==="
+              jar tf "$J" | grep '^com/wildfire/' | head -500
               javap -classpath "$J" -p com.wildfire.main.config.Configuration 2>&1 | head -220
               javap -classpath "$J" -p -c com.wildfire.main.config.Configuration 2>&1 | grep -A8 -B3 -E 'BUST_SIZE|BREASTS_OFFSET|BOUNCE_MULTIPLIER|FLOPPY_MULTIPLIER' | head -220
               javap -classpath "$J" -p com.wildfire.main.config.FloatConfigKey 2>&1 | head -180
