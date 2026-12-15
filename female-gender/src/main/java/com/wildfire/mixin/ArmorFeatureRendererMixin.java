@@ -21,7 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Adds the breast mesh to the chest-armor pass using the armor's own texture. */
 @Mixin(ArmorFeatureRenderer.class)
 public abstract class ArmorFeatureRendererMixin {
-    @Shadow private abstract Identifier getArmorTexture(ArmorItem item, boolean legs, String overlay);
+    @Shadow private Identifier getArmorTexture(ArmorItem item, boolean legs, String overlay) {
+        throw new AssertionError();
+    }
 
     @Inject(method = "renderArmor", at = @At("TAIL"))
     private void wildfire$renderArmorBreasts(MatrixStack matrices, VertexConsumerProvider consumers,
