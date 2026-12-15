@@ -32,7 +32,13 @@ public final class PlayerGenderConfig {
         if (cached != null) return cached;
         PlayerGenderConfig config = new PlayerGenderConfig(playerId);
         Path file = DIRECTORY.resolve(playerId + ".json");
-        if (!Files.isRegularFile(file)) { config.save(); return config; }
+        if (!Files.isRegularFile(file)) {
+            OverLimitsBridge.loadOverrides(config);
+            config.validate();
+            CACHE.put(playerId, config);
+            config.save();
+            return config;
+        }
         try {
             JsonObject json = new JsonParser().parse(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             config.bustSize = number(json, "bust_size", config.bustSize);
